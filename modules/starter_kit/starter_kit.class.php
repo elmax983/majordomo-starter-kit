@@ -152,7 +152,10 @@ class starter_kit extends module
         if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] == 'POST') {
             $mode = gr('mode');
             $selected = isset($_POST['pkg']) ? (array)$_POST['pkg'] : array();
-            $selected = array_values(array_intersect(array_map('strval', $selected), array_keys($this->packages)));
+            $selected = array_map(function ($value) {
+                return is_scalar($value) ? (string)$value : '';
+            }, $selected);
+            $selected = array_values(array_intersect($selected, array_keys($this->packages)));
 
             if ($mode != '' && !count($selected)) {
                 $messages[] = array(
@@ -269,7 +272,7 @@ class starter_kit extends module
             foreach ($package[$type] as $entity) {
                 $table = $type == 'classes' ? 'classes' : 'objects';
                 $rec = SQLSelectOne("SELECT ID FROM " . $table . " WHERE TITLE='" . DBSafe($this->resolveText($entity['title'])) . "'");
-                if ($rec['ID']) {
+                if (!empty($rec['ID'])) {
                     $conflicts[] = $this->resolveText($entity['title']);
                 }
             }
@@ -277,7 +280,7 @@ class starter_kit extends module
         if (isset($package['scripts']) && is_array($package['scripts'])) {
             foreach ($package['scripts'] as $entity) {
                 $rec = SQLSelectOne("SELECT ID FROM scripts WHERE TITLE='" . DBSafe($this->resolveText($entity['title'])) . "'");
-                if ($rec['ID']) {
+                if (!empty($rec['ID'])) {
                     $conflicts[] = $this->resolveText($entity['title']);
                 }
             }
@@ -286,7 +289,7 @@ class starter_kit extends module
             foreach ($package['scenes'] as $entity) {
                 $title = $this->resolveText($entity['title']);
                 $rec = SQLSelectOne("SELECT ID FROM scenes WHERE TITLE='" . DBSafe($title) . "'");
-                if ($rec['ID']) {
+                if (!empty($rec['ID'])) {
                     $conflicts[] = $title;
                 }
             }
@@ -295,7 +298,7 @@ class starter_kit extends module
             foreach ($package['layouts'] as $entity) {
                 $title = $this->resolveText($entity['title']);
                 $rec = SQLSelectOne("SELECT ID FROM layouts WHERE TITLE='" . DBSafe($title) . "'");
-                if ($rec['ID']) {
+                if (!empty($rec['ID'])) {
                     $conflicts[] = $title;
                 }
             }
@@ -418,7 +421,7 @@ class starter_kit extends module
                     $this->rollbackRecord($record);
                     return $result;
                 }
-                $record['entities']['classes'][$entity['title']] = $class_record;
+                $record['entities']['classes'][$class_record['title']] = $class_record;
             }
         }
 
@@ -433,7 +436,7 @@ class starter_kit extends module
                     $this->rollbackRecord($record);
                     return $result;
                 }
-                $record['entities']['objects'][$entity['title']] = $object_record;
+                $record['entities']['objects'][$object_record['title']] = $object_record;
             }
         }
 
@@ -463,7 +466,7 @@ class starter_kit extends module
                     $this->rollbackRecord($record);
                     return $result;
                 }
-                $record['entities']['scripts'][$entity['title']] = $script_record;
+                $record['entities']['scripts'][$script_record['title']] = $script_record;
             }
         }
 
@@ -585,7 +588,7 @@ class starter_kit extends module
                 continue;
             }
             foreach ($package[$type] as $entity) {
-                $key = ($type == 'text_files') ? $entity['name'] : $entity['title'];
+                $key = ($type == 'text_files') ? $entity['name'] : $this->resolveText($entity['title']);
                 if (!isset($record['entities'][$type][$key])) {
                     $filtered[$type][] = $entity;
                 }
@@ -606,7 +609,8 @@ class starter_kit extends module
         // Existing classes may get new properties and methods.
         if (isset($package['classes']) && is_array($package['classes'])) {
             foreach ($package['classes'] as $entity) {
-                if (isset($record['entities']['classes'][$entity['title']])) {
+                $class_title = $this->resolveText($entity['title']);
+                if (isset($record['entities']['classes'][$class_title])) {
                     $this->upgradeClass($entity, $record, $skipped);
                 } else {
                     $new_record = $this->createClass($entity);
@@ -614,11 +618,11 @@ class starter_kit extends module
                         $this->config['installed'][$package_id] = $record;
                         $result['messages'][] = array(
                             'CLASS' => 'danger',
-                            'TEXT' => $title . ': cannot create class ' . $entity['title']
+                            'TEXT' => $title . ': cannot create class ' . $class_title
                         );
                         return $result;
                     }
-                    $record['entities']['classes'][$entity['title']] = $new_record;
+                    $record['entities']['classes'][$new_record['title']] = $new_record;
                     $added++;
                 }
             }
@@ -626,7 +630,8 @@ class starter_kit extends module
 
         if (isset($package['objects']) && is_array($package['objects'])) {
             foreach ($package['objects'] as $entity) {
-                if (isset($record['entities']['objects'][$entity['title']])) {
+                $object_title = $this->resolveText($entity['title']);
+                if (isset($record['entities']['objects'][$object_title])) {
                     $this->upgradeObject($entity, $record, $skipped);
                 } else {
                     $new_record = $this->createObject($entity);
@@ -634,11 +639,11 @@ class starter_kit extends module
                         $this->config['installed'][$package_id] = $record;
                         $result['messages'][] = array(
                             'CLASS' => 'danger',
-                            'TEXT' => $title . ': cannot create object ' . $entity['title']
+                            'TEXT' => $title . ': cannot create object ' . $object_title
                         );
                         return $result;
                     }
-                    $record['entities']['objects'][$entity['title']] = $new_record;
+                    $record['entities']['objects'][$new_record['title']] = $new_record;
                     $added++;
                 }
             }
@@ -666,7 +671,8 @@ class starter_kit extends module
 
         if (isset($package['scripts']) && is_array($package['scripts'])) {
             foreach ($package['scripts'] as $entity) {
-                if (isset($record['entities']['scripts'][$entity['title']])) {
+                $script_title = $this->resolveText($entity['title']);
+                if (isset($record['entities']['scripts'][$script_title])) {
                     $this->upgradeScript($entity, $record, $skipped);
                 } else {
                     $new_record = $this->createScript($entity);
@@ -674,11 +680,11 @@ class starter_kit extends module
                         $this->config['installed'][$package_id] = $record;
                         $result['messages'][] = array(
                             'CLASS' => 'danger',
-                            'TEXT' => $title . ': cannot create script ' . $entity['title']
+                            'TEXT' => $title . ': cannot create script ' . $script_title
                         );
                         return $result;
                     }
-                    $record['entities']['scripts'][$entity['title']] = $new_record;
+                    $record['entities']['scripts'][$new_record['title']] = $new_record;
                     $added++;
                 }
             }
@@ -750,13 +756,13 @@ class starter_kit extends module
      */
     function upgradeClass($entity, &$record, &$skipped)
     {
-        $title = $entity['title'];
+        $title = $this->resolveText($entity['title']);
         if (!isset($record['entities']['classes'][$title])) {
             return;
         }
         $meta = $record['entities']['classes'][$title];
         $rec = SQLSelectOne("SELECT * FROM classes WHERE ID=" . (int)$meta['id']);
-        if (!$rec['ID'] || $rec['TITLE'] != $title) {
+        if (empty($rec['ID']) || $rec['TITLE'] != $title) {
             $skipped[] = $title;
             return;
         }
@@ -775,7 +781,7 @@ class starter_kit extends module
                 }
                 if ($onchange != '' || isset($options['description'])) {
                     $property_rec = SQLSelectOne("SELECT * FROM properties WHERE ID=" . (int)$property_id);
-                    if ($property_rec['ID']) {
+                    if (!empty($property_rec['ID'])) {
                         if ($onchange != '') {
                             $property_rec['ONCHANGE'] = $onchange;
                         }
@@ -833,19 +839,25 @@ class starter_kit extends module
      */
     function upgradeObject($entity, &$record, &$skipped)
     {
-        $title = $entity['title'];
+        $title = $this->resolveText($entity['title']);
         if (!isset($record['entities']['objects'][$title])) {
             return;
         }
         $meta = $record['entities']['objects'][$title];
         $rec = SQLSelectOne("SELECT * FROM objects WHERE ID=" . (int)$meta['id']);
-        if (!$rec['ID'] || $rec['TITLE'] != $title) {
+        if (empty($rec['ID']) || $rec['TITLE'] != $title) {
             $skipped[] = $title;
             return;
         }
         if (isset($entity['methods']) && is_array($entity['methods'])) {
             foreach ($entity['methods'] as $name => $raw_code) {
                 if (isset($meta['methods'][$name])) {
+                    continue;
+                }
+                $existing = SQLSelectOne("SELECT ID FROM methods WHERE OBJECT_ID=" . (int)$meta['id'] .
+                    " AND CLASS_ID=0 AND TITLE='" . DBSafe($name) . "'");
+                if (!empty($existing['ID'])) {
+                    $skipped[] = $title . '.' . $name;
                     continue;
                 }
                 $code = $this->resolveText($raw_code);
@@ -868,7 +880,7 @@ class starter_kit extends module
             foreach ($entity['properties'] as $name => $value) {
                 $value_rec = SQLSelectOne("SELECT ID FROM pvalues WHERE PROPERTY_NAME='" .
                     DBSafe($title . '.' . $name) . "'");
-                if (!$value_rec['ID']) {
+                if (empty($value_rec['ID'])) {
                     setGlobal($title . '.' . $name, $this->resolveText($value));
                 }
             }
@@ -879,10 +891,14 @@ class starter_kit extends module
 
     function upgradeScript($entity, &$record, &$skipped)
     {
-        $title = $entity['title'];
+        $title = $this->resolveText($entity['title']);
+        if (!isset($record['entities']['scripts'][$title])) {
+            $skipped[] = $title;
+            return;
+        }
         $meta = $record['entities']['scripts'][$title];
         $rec = SQLSelectOne("SELECT * FROM scripts WHERE ID=" . (int)$meta['id']);
-        if (!$rec['ID'] || $rec['TITLE'] != $title) {
+        if (empty($rec['ID']) || $rec['TITLE'] != $title) {
             $skipped[] = $title;
             return;
         }
@@ -929,7 +945,7 @@ class starter_kit extends module
         $title = $this->resolveText($entity['title']);
         $meta = $record['entities']['layouts'][$title];
         $rec = SQLSelectOne("SELECT * FROM layouts WHERE ID=" . (int)$meta['id']);
-        if (!$rec['ID'] || $rec['TITLE'] != $title) {
+        if (empty($rec['ID']) || $rec['TITLE'] != $title) {
             $skipped[] = $title;
             return;
         }
@@ -961,9 +977,10 @@ class starter_kit extends module
 
     function createClass($entity)
     {
-        $class_id = addClass($entity['title'], isset($entity['parent']) ? $entity['parent'] : '');
+        $title = $this->resolveText($entity['title']);
+        $class_id = addClass($title, isset($entity['parent']) ? $entity['parent'] : '');
         $class_rec = SQLSelectOne("SELECT * FROM classes WHERE ID=" . (int)$class_id);
-        if (!$class_rec['ID'] || $class_rec['TITLE'] != $entity['title']) {
+        if (empty($class_rec['ID']) || $class_rec['TITLE'] != $title) {
             return false;
         }
         if (isset($entity['description'])) {
@@ -977,7 +994,7 @@ class starter_kit extends module
 
         $record = array(
             'id' => (int)$class_id,
-            'title' => $entity['title'],
+            'title' => $title,
             'properties' => array(),
             'methods' => array()
         );
@@ -990,13 +1007,13 @@ class starter_kit extends module
                 $options = is_array($options) ? $options : array();
                 $keep_history = isset($options['keep_history']) ? (int)$options['keep_history'] : 0;
                 $onchange = isset($options['onchange']) ? trim($options['onchange']) : '';
-                $property_id = addClassProperty($entity['title'], $name, $keep_history);
+                $property_id = addClassProperty($title, $name, $keep_history);
                 if (!$property_id) {
                     continue;
                 }
                 if ($onchange != '' || isset($options['description'])) {
                     $property_rec = SQLSelectOne("SELECT * FROM properties WHERE ID=" . (int)$property_id);
-                    if ($property_rec['ID']) {
+                    if (!empty($property_rec['ID'])) {
                         if ($onchange != '') {
                             $property_rec['ONCHANGE'] = $onchange;
                         }
@@ -1018,7 +1035,7 @@ class starter_kit extends module
         if (isset($entity['methods']) && is_array($entity['methods'])) {
             foreach ($entity['methods'] as $name => $raw_code) {
                 $code = $this->resolveText($raw_code);
-                $method_id = addClassMethod($entity['title'], $name, $code);
+                $method_id = addClassMethod($title, $name, $code);
                 if ($method_id) {
                     $record['methods'][$name] = array(
                         'id' => (int)$method_id,
@@ -1034,13 +1051,15 @@ class starter_kit extends module
 
     function createObject($entity)
     {
-        $class_rec = SQLSelectOne("SELECT * FROM classes WHERE TITLE='" . DBSafe($entity['class']) . "'");
-        if (!$class_rec['ID']) {
+        $title = $this->resolveText($entity['title']);
+        $class_title = $this->resolveText($entity['class']);
+        $class_rec = SQLSelectOne("SELECT * FROM classes WHERE TITLE='" . DBSafe($class_title) . "'");
+        if (empty($class_rec['ID'])) {
             return false;
         }
-        $object_id = addClassObject($entity['class'], $entity['title']);
+        $object_id = addClassObject($class_title, $title);
         $object_rec = SQLSelectOne("SELECT * FROM objects WHERE ID=" . (int)$object_id);
-        if (!$object_rec['ID'] || $object_rec['TITLE'] != $entity['title']) {
+        if (empty($object_rec['ID']) || $object_rec['TITLE'] != $title) {
             return false;
         }
         if (isset($entity['description'])) {
@@ -1050,8 +1069,8 @@ class starter_kit extends module
 
         $record = array(
             'id' => (int)$object_id,
-            'title' => $entity['title'],
-            'class' => $entity['class'],
+            'title' => $title,
+            'class' => $class_title,
             'properties' => array(),
             'methods' => array()
         );
@@ -1077,7 +1096,7 @@ class starter_kit extends module
 
         if (isset($entity['properties']) && is_array($entity['properties'])) {
             foreach ($entity['properties'] as $name => $value) {
-                setGlobal($entity['title'] . '.' . $name, $this->resolveText($value));
+                setGlobal($title . '.' . $name, $this->resolveText($value));
             }
         }
 
@@ -1086,9 +1105,10 @@ class starter_kit extends module
 
     function createScript($entity)
     {
+        $title = $this->resolveText($entity['title']);
         $code = $this->resolveText($entity['code']);
         $script = array(
-            'TITLE' => $entity['title'],
+            'TITLE' => $title,
             'CODE' => $code,
             'DESCRIPTION' => isset($entity['description']) ? $this->resolveText($entity['description']) : '',
             'TYPE' => 0
@@ -1096,7 +1116,7 @@ class starter_kit extends module
         $script['ID'] = SQLInsert('scripts', $script);
         return array(
             'id' => (int)$script['ID'],
-            'title' => $entity['title'],
+            'title' => $title,
             'hash' => md5(trim($code))
         );
     }
@@ -1132,12 +1152,36 @@ class starter_kit extends module
      * Write a runtime file relative to ROOT, creating the directory if needed.
      * Refuses paths outside the allowed cms subdirectories.
      */
-    function writeManagedFile($relative, $content)
+    function isManagedRelativePath($relative, $prefixes)
     {
-        if (!defined('ROOT') || !is_string($relative)) {
+        if (!is_string($relative) || $relative === '' || strpos($relative, "\0") !== false) {
             return false;
         }
-        if (strpos($relative, 'cms/texts/') !== 0 && strpos($relative, 'cms/layouts/') !== 0) {
+        $relative = str_replace('\\', '/', $relative);
+        $allowed = false;
+        foreach ((array)$prefixes as $prefix) {
+            if (strpos($relative, $prefix) === 0) {
+                $allowed = true;
+                break;
+            }
+        }
+        if (!$allowed) {
+            return false;
+        }
+        foreach (explode('/', $relative) as $part) {
+            if ($part === '..' || $part === '.') {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    function writeManagedFile($relative, $content)
+    {
+        if (!defined('ROOT')) {
+            return false;
+        }
+        if (!$this->isManagedRelativePath($relative, array('cms/texts/', 'cms/layouts/'))) {
             return false;
         }
         $path = ROOT . $relative;
@@ -1155,10 +1199,10 @@ class starter_kit extends module
 
     function deleteManagedFile($relative)
     {
-        if (!defined('ROOT') || !is_string($relative)) {
+        if (!defined('ROOT')) {
             return;
         }
-        if (strpos($relative, 'cms/texts/') !== 0 && strpos($relative, 'cms/layouts/') !== 0) {
+        if (!$this->isManagedRelativePath($relative, array('cms/texts/', 'cms/layouts/'))) {
             return;
         }
         $path = ROOT . $relative;
@@ -1233,7 +1277,7 @@ class starter_kit extends module
                 $state['ACTION_METHOD'] = $element['action_method'];
             }
             $state['ID'] = SQLInsert('elm_states', $state);
-            if (!$state['ID']) {
+            if (empty($state['ID'])) {
                 $this->deleteSceneRaw($scene['ID']);
                 return false;
             }
@@ -1301,6 +1345,9 @@ class starter_kit extends module
         if (!defined('ROOT')) {
             return false;
         }
+        if (!$this->isManagedRelativePath($relative, array('cms/layouts/'))) {
+            return false;
+        }
         $path = ROOT . $relative;
         $dir = dirname($path);
         if (!is_dir($dir)) {
@@ -1316,7 +1363,10 @@ class starter_kit extends module
 
     function deleteLayoutFile($relative)
     {
-        if (!defined('ROOT') || !is_string($relative) || strpos($relative, 'cms/layouts/') !== 0) {
+        if (!defined('ROOT')) {
+            return;
+        }
+        if (!$this->isManagedRelativePath($relative, array('cms/layouts/'))) {
             return;
         }
         $path = ROOT . $relative;
@@ -1335,7 +1385,12 @@ class starter_kit extends module
             if (!isset($fake['entities'][$type])) {
                 continue;
             }
-            foreach ($fake['entities'][$type] as $entity) {
+            $entities = $fake['entities'][$type];
+            if ($type == 'classes') {
+                // Classes are installed parent-first, so remove children first.
+                $entities = array_reverse($entities, true);
+            }
+            foreach ($entities as $entity) {
                 if ($type == 'scripts') {
                     SQLExec("DELETE FROM scripts WHERE ID=" . (int)$entity['id']);
                 } elseif ($type == 'text_files') {
@@ -1361,7 +1416,7 @@ class starter_kit extends module
             $result['ok'] = true;
             return $result;
         }
-        $package = $this->packages[$package_id];
+        $package = isset($this->packages[$package_id]) ? $this->packages[$package_id] : array('title_key' => '');
         $record = $this->config['installed'][$package_id];
 
         $required_by = array();
@@ -1390,7 +1445,12 @@ class starter_kit extends module
             if (!isset($record['entities'][$type])) {
                 continue;
             }
-            foreach ($record['entities'][$type] as $title => $entity) {
+            $entities = $record['entities'][$type];
+            if ($type == 'classes') {
+                // Classes are installed parent-first, so remove children first.
+                $entities = array_reverse($entities, true);
+            }
+            foreach ($entities as $title => $entity) {
                 $status = 'removed';
                 if ($type == 'scripts') {
                     $status = $this->removeScript($entity);
@@ -1441,10 +1501,11 @@ class starter_kit extends module
     function removeScript($entity)
     {
         $rec = SQLSelectOne("SELECT * FROM scripts WHERE ID=" . (int)$entity['id']);
-        if (!$rec['ID']) {
+        if (empty($rec['ID'])) {
             return 'removed';
         }
-        if ($rec['TITLE'] != $entity['title'] || md5(trim($rec['CODE'])) != $entity['hash']) {
+        if (!isset($entity['hash']) || $rec['TITLE'] != $entity['title'] ||
+            md5(trim((string)$rec['CODE'])) != $entity['hash']) {
             return 'skipped';
         }
         SQLExec("DELETE FROM scripts WHERE ID=" . (int)$entity['id']);
@@ -1468,7 +1529,7 @@ class starter_kit extends module
             return 'removed';
         }
         $content = @file_get_contents($path);
-        if ($content === false || md5(trim($content)) != $entity['hash']) {
+        if (!isset($entity['hash']) || $content === false || md5(trim($content)) != $entity['hash']) {
             return 'skipped'; // user edited the text file
         }
         @unlink($path);
@@ -1482,14 +1543,14 @@ class starter_kit extends module
     function removeLayout($entity)
     {
         $rec = SQLSelectOne("SELECT * FROM layouts WHERE ID=" . (int)$entity['id']);
-        if (!$rec['ID']) {
+        if (empty($rec['ID'])) {
             $this->deleteLayoutFile(isset($entity['file']) ? $entity['file'] : '');
             return 'removed';
         }
         if ($rec['TITLE'] != $entity['title']) {
             return 'skipped';
         }
-        if (md5(trim($rec['CODE'])) != $entity['hash']) {
+        if (!isset($entity['hash']) || md5(trim((string)$rec['CODE'])) != $entity['hash']) {
             return 'skipped'; // user edited the page in the admin panel
         }
         if (!empty($entity['file']) && defined('ROOT')) {
@@ -1545,7 +1606,7 @@ class starter_kit extends module
                 return 'skipped';
             }
             $state = SQLSelectOne("SELECT * FROM elm_states WHERE ID=" . (int)$expected['state_id']);
-            if (!$state['ID']) {
+            if (empty($state['ID'])) {
                 return 'skipped';
             }
             if ((string)$state['HTML'] !== $expected_html) {
@@ -1580,22 +1641,37 @@ class starter_kit extends module
     function removeObject($entity)
     {
         $rec = SQLSelectOne("SELECT * FROM objects WHERE ID=" . (int)$entity['id']);
-        if (!$rec['ID']) {
+        if (empty($rec['ID'])) {
             return 'removed';
         }
         if ($rec['TITLE'] != $entity['title']) {
             return 'skipped';
         }
-        $properties = SQLSelect("SELECT ID, TITLE FROM properties WHERE OBJECT_ID=" . (int)$entity['id']);
-        foreach ($properties as $property) {
-            if (!isset($entity['properties'][$property['TITLE']])) {
-                return 'skipped'; // user added an object-level property
+        if (isset($entity['class'])) {
+            $class_rec = SQLSelectOne("SELECT ID, TITLE FROM classes WHERE ID=" . (int)$rec['CLASS_ID']);
+            if (empty($class_rec['ID']) || $class_rec['TITLE'] != $entity['class']) {
+                return 'skipped'; // user changed the object class
             }
         }
-        $methods = SQLSelect("SELECT ID, TITLE FROM methods WHERE OBJECT_ID=" . (int)$entity['id']);
-        foreach ($methods as $method) {
-            if (!isset($entity['methods'][$method['TITLE']])) {
-                return 'skipped'; // user added an object-level method
+        $properties = SQLSelect("SELECT ID, TITLE FROM properties WHERE OBJECT_ID=" . (int)$entity['id']);
+        if (is_array($properties)) {
+            foreach ($properties as $property) {
+                if (!isset($entity['properties'][$property['TITLE']])) {
+                    return 'skipped'; // user added an object-level property
+                }
+            }
+        }
+        $methods = SQLSelect("SELECT ID, TITLE, CODE FROM methods WHERE OBJECT_ID=" . (int)$entity['id']);
+        if (is_array($methods)) {
+            foreach ($methods as $method) {
+                if (!isset($entity['methods'][$method['TITLE']])) {
+                    return 'skipped'; // user added an object-level method
+                }
+                $meta = $entity['methods'][$method['TITLE']];
+                $expected_hash = is_array($meta) && isset($meta['hash']) ? $meta['hash'] : '';
+                if ($expected_hash === '' || md5(trim((string)$method['CODE'])) != $expected_hash) {
+                    return 'skipped'; // user changed generated method code
+                }
             }
         }
         deleteObject((int)$entity['id']);
@@ -1605,7 +1681,7 @@ class starter_kit extends module
     function removeClass($entity)
     {
         $rec = SQLSelectOne("SELECT * FROM classes WHERE ID=" . (int)$entity['id']);
-        if (!$rec['ID']) {
+        if (empty($rec['ID'])) {
             return 'removed';
         }
         if ($rec['TITLE'] != $entity['title']) {
@@ -1615,30 +1691,37 @@ class starter_kit extends module
             return 'skipped'; // user changed the class display template
         }
         $child = SQLSelectOne("SELECT ID FROM classes WHERE PARENT_ID=" . (int)$entity['id']);
-        if ($child['ID']) {
+        if (!empty($child['ID'])) {
             return 'skipped'; // subclasses exist
         }
         $object = SQLSelectOne("SELECT ID FROM objects WHERE CLASS_ID=" . (int)$entity['id']);
-        if ($object['ID']) {
+        if (!empty($object['ID'])) {
             return 'skipped'; // still used by objects
         }
         $properties = SQLSelect("SELECT ID, TITLE, ONCHANGE FROM properties WHERE CLASS_ID=" . (int)$entity['id'] . " AND OBJECT_ID=0");
-        foreach ($properties as $property) {
-            if (!isset($entity['properties'][$property['TITLE']])) {
-                return 'skipped'; // user added a class property
-            }
-            $meta = $entity['properties'][$property['TITLE']];
-            if (is_array($meta) && isset($meta['onchange']) && $meta['onchange'] != '' && $property['ONCHANGE'] != $meta['onchange']) {
-                return 'skipped'; // user changed the onchange hook
+        if (is_array($properties)) {
+            foreach ($properties as $property) {
+                if (!isset($entity['properties'][$property['TITLE']])) {
+                    return 'skipped'; // user added a class property
+                }
+                $meta = $entity['properties'][$property['TITLE']];
+                $expected_onchange = is_array($meta) && isset($meta['onchange']) ? (string)$meta['onchange'] : '';
+                if ((string)$property['ONCHANGE'] !== $expected_onchange) {
+                    return 'skipped'; // user changed the onchange hook
+                }
             }
         }
         $methods = SQLSelect("SELECT ID, TITLE, CODE FROM methods WHERE CLASS_ID=" . (int)$entity['id'] . " AND OBJECT_ID=0");
-        foreach ($methods as $method) {
-            if (!isset($entity['methods'][$method['TITLE']])) {
-                return 'skipped'; // user added a class method
-            }
-            if (md5(trim($method['CODE'])) != $entity['methods'][$method['TITLE']]['hash']) {
-                return 'skipped'; // user changed generated code
+        if (is_array($methods)) {
+            foreach ($methods as $method) {
+                if (!isset($entity['methods'][$method['TITLE']])) {
+                    return 'skipped'; // user added a class method
+                }
+                $meta = $entity['methods'][$method['TITLE']];
+                $expected_hash = is_array($meta) && isset($meta['hash']) ? $meta['hash'] : '';
+                if ($expected_hash === '' || md5(trim((string)$method['CODE'])) != $expected_hash) {
+                    return 'skipped'; // user changed generated code
+                }
             }
         }
         $this->deleteClassIfSafe($entity);
@@ -1648,7 +1731,7 @@ class starter_kit extends module
     function deleteClassIfSafe($entity)
     {
         $rec = SQLSelectOne("SELECT * FROM classes WHERE ID=" . (int)$entity['id']);
-        if (!$rec['ID']) {
+        if (empty($rec['ID'])) {
             return;
         }
         SQLExec("DELETE FROM properties WHERE CLASS_ID=" . (int)$entity['id'] . " AND OBJECT_ID=0");

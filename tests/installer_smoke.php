@@ -10,13 +10,18 @@
  * Usage: php tests/installer_smoke.php
  */
 
-error_reporting(E_ALL & ~E_NOTICE);
+error_reporting(E_ALL);
 $errors = array();
 $db = array();
 $nextId = array();
 
 class module
 {
+    var $config;
+    var $action;
+    var $mode;
+    var $data;
+    var $result;
 }
 
 function fail_test($message)
@@ -58,7 +63,8 @@ function SQLInsert($table, $record)
 function SQLSelectOne($query)
 {
     $rows = fake_select($query);
-    return count($rows) ? $rows[0] : array();
+    // MajorDoMo returns null when a SELECT finds no rows.
+    return count($rows) ? $rows[0] : null;
 }
 
 function SQLSelect($query)

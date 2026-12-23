@@ -105,9 +105,10 @@ if ($latitude < -90 || $latitude > 90 || $longitude < -180 || $longitude > 180) 
     return;
 }
 
-// date_sun_info() uses the UTC date of the given timestamp, so take noon UTC
-// on the current local date to avoid a date shift in eastern time zones.
-$timestamp = gmmktime(12, 0, 0, (int)date('n'), (int)date('j'), (int)date('Y'));
+// date_sun_info() uses the date of the given timestamp. Local noon always
+// belongs to the current local date, so the events are computed for today
+// in any time zone (UTC+X and UTC-X alike).
+$timestamp = mktime(12, 0, 0, (int)date('n'), (int)date('j'), (int)date('Y'));
 $info = date_sun_info($timestamp, $latitude, $longitude);
 
 $map = array(
