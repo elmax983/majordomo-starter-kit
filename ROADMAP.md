@@ -25,14 +25,15 @@
 - Package versioning: version display, update badge and additive updates.
 - Bilingual docs (RU/EN), beginner guide and schematic UI mockups.
 - Static package validator and installer smoke test.
+- External reference check before uninstalling objects and scripts (scenes,
+  layouts, scripts and methods keep the entity and are reported).
+- Package reset action (safe uninstall + install) from the module page.
 
 ## Next
 
 1. **Real screenshots and a short demo video** for the README.
 2. **Optional `devices` module integration** for virtual relays/sensors.
-3. **Track external references before uninstall** (scenes, layouts, scripts).
-4. **Package reset action** (uninstall + install) from the module page.
-5. **More scenes/modes** (evening, maintenance, “nobody home” with presence).
+3. **More scenes/modes** (evening, maintenance, “nobody home” with presence).
 
 ## Later
 

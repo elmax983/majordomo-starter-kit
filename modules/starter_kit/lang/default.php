@@ -8,6 +8,8 @@ return array (
   'STARTER_KIT_NOT_INSTALLED' => 'Not installed',
   'STARTER_KIT_INSTALL_SELECTED' => 'Install selected',
   'STARTER_KIT_UNINSTALL_SELECTED' => 'Uninstall selected',
+  'STARTER_KIT_RESET_SELECTED' => 'Reset selected',
+  'STARTER_KIT_CONFIRM_RESET' => 'Remove and install the selected packages again?',
   'STARTER_KIT_CONFIRM_UNINSTALL' => 'Remove the selected packages?',
   'STARTER_KIT_UNINSTALL_WARNING' => 'Uninstall removes only entities created by this module and left unchanged. Modified or already used entities are kept and reported.',
   'STARTER_KIT_NOTHING_SELECTED' => 'No packages selected.',
@@ -170,4 +172,9 @@ return array (
   'STARTER_KIT_TEXT_LABEL_CONNECTION' => 'Connection',
   'STARTER_KIT_TEXT_LABEL_LAST_ACTION' => 'Last action',
   'STARTER_KIT_TEXT_OPEN_SCENES' => 'Open scenes',
+  'STARTER_KIT_TEXT_CLOCK_DESC' => 'Starter Kit clock demo: current time, quiet hours and chime counter.',
+  'STARTER_KIT_TEXT_CLOCK_OBJ_DESC' => 'Starter Kit clock demo: updates the time and counts chimes via onNewMinute / onNewHour / onNewDay.',
+  'STARTER_KIT_TEXT_SUN_DESC' => 'Starter Kit sun times holder: coordinates, sunrise, sunset, twilight and day part.',
+  'STARTER_KIT_TEXT_SUN_OBJ_DESC' => 'Starter Kit sun demo: calculates sunrise, sunset and twilight for the configured coordinates.',
+  'STARTER_KIT_TEXT_SUN_SCRIPT_DESC' => 'Starter Kit: calculates sunrise, sunset and twilight times for StarterSun.',
 );

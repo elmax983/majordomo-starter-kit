@@ -8,6 +8,8 @@ return array (
   'STARTER_KIT_NOT_INSTALLED' => 'Не установлен',
   'STARTER_KIT_INSTALL_SELECTED' => 'Установить выбранные',
   'STARTER_KIT_UNINSTALL_SELECTED' => 'Удалить выбранные',
+  'STARTER_KIT_RESET_SELECTED' => 'Сбросить выбранные',
+  'STARTER_KIT_CONFIRM_RESET' => 'Удалить и заново установить выбранные наборы?',
   'STARTER_KIT_CONFIRM_UNINSTALL' => 'Удалить выбранные наборы?',
   'STARTER_KIT_UNINSTALL_WARNING' => 'Удаление затрагивает только сущности, созданные этим модулем и не изменённые пользователем. Изменённые или уже используемые сущности остаются, о них будет сообщение.',
   'STARTER_KIT_NOTHING_SELECTED' => 'Наборы не выбраны.',
@@ -170,4 +172,9 @@ return array (
   'STARTER_KIT_TEXT_LABEL_CONNECTION' => 'Связь',
   'STARTER_KIT_TEXT_LABEL_LAST_ACTION' => 'Последнее действие',
   'STARTER_KIT_TEXT_OPEN_SCENES' => 'Открыть сцены',
+  'STARTER_KIT_TEXT_CLOCK_DESC' => 'Хранилище демо-часов Starter Kit: текущее время, тихие часы и счётчик боя.',
+  'STARTER_KIT_TEXT_CLOCK_OBJ_DESC' => 'Демо-часы Starter Kit: обновляют время и считают удары по хукам onNewMinute / onNewHour / onNewDay.',
+  'STARTER_KIT_TEXT_SUN_DESC' => 'Хранилище расчёта солнца Starter Kit: координаты, рассвет, закат, сумерки и часть суток.',
+  'STARTER_KIT_TEXT_SUN_OBJ_DESC' => 'Демо-солнце Starter Kit: рассчитывает рассвет, закат и сумерки для заданных координат.',
+  'STARTER_KIT_TEXT_SUN_SCRIPT_DESC' => 'Starter Kit: рассчитывает рассвет, закат и сумерки для объекта StarterSun.',
 );

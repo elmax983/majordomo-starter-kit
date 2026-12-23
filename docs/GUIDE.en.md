@@ -129,7 +129,10 @@ Edited entities are kept and reported.
    Basic entities.
 2. Edited objects, classes, scenes, pages and files are kept: this protects your
    work.
-3. Full reset: uninstall the package and install it again.
+3. Full reset: use the **Reset selected** button on the module page (safe
+   uninstall followed by a fresh install). If an object or script is referenced
+   by an external scene, layout, script or method, it is kept and the references
+   are listed in the message.
 
 ## Troubleshooting
 

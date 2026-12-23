@@ -32,6 +32,16 @@ class starter_kit extends module
      */
     var $texts = array();
 
+    /**
+     * @var array package entity record being uninstalled (used to ignore self-references)
+     */
+    var $uninstall_context = array();
+
+    /**
+     * @var array skipped entity => list of external references
+     */
+    var $uninstall_skip_reasons = array();
+
     function __construct()
     {
         $this->name = 'starter_kit';
@@ -164,27 +174,52 @@ class starter_kit extends module
                 );
             }
 
-            if ($mode == 'install' || $mode == 'update') {
-                // Install/update dependencies first, even if the user selected
-                // the packages in a different order.
-                $selected = $this->sortByRequirements($selected);
-            } elseif ($mode == 'uninstall') {
-                // Remove dependent packages before their dependencies.
-                $selected = array_reverse($this->sortByRequirements($selected));
-            }
-
-            foreach ($selected as $package_id) {
-                if ($mode == 'install') {
-                    $result = $this->installPackage($package_id);
-                } elseif ($mode == 'update') {
-                    $result = $this->updatePackage($package_id);
-                } elseif ($mode == 'uninstall') {
+            if ($mode == 'reset') {
+                // Reset = safe uninstall of selected packages (dependents first),
+                // then install the ones that were actually removed (dependencies first).
+                $ordered = $this->sortByRequirements($selected);
+                $removed = array();
+                foreach (array_reverse($ordered) as $package_id) {
                     $result = $this->uninstallPackage($package_id);
-                } else {
-                    $result = array('ok' => false, 'messages' => array());
+                    foreach ($result['messages'] as $message) {
+                        $messages[] = $message;
+                    }
+                    if (!isset($this->config['installed'][$package_id])) {
+                        $removed[$package_id] = 1;
+                    }
                 }
-                foreach ($result['messages'] as $message) {
-                    $messages[] = $message;
+                foreach ($ordered as $package_id) {
+                    if (!isset($removed[$package_id])) {
+                        continue;
+                    }
+                    $result = $this->installPackage($package_id);
+                    foreach ($result['messages'] as $message) {
+                        $messages[] = $message;
+                    }
+                }
+            } else {
+                if ($mode == 'install' || $mode == 'update') {
+                    // Install/update dependencies first, even if the user selected
+                    // the packages in a different order.
+                    $selected = $this->sortByRequirements($selected);
+                } elseif ($mode == 'uninstall') {
+                    // Remove dependent packages before their dependencies.
+                    $selected = array_reverse($this->sortByRequirements($selected));
+                }
+
+                foreach ($selected as $package_id) {
+                    if ($mode == 'install') {
+                        $result = $this->installPackage($package_id);
+                    } elseif ($mode == 'update') {
+                        $result = $this->updatePackage($package_id);
+                    } elseif ($mode == 'uninstall') {
+                        $result = $this->uninstallPackage($package_id);
+                    } else {
+                        $result = array('ok' => false, 'messages' => array());
+                    }
+                    foreach ($result['messages'] as $message) {
+                        $messages[] = $message;
+                    }
                 }
             }
             $this->saveConfig();
@@ -1439,6 +1474,8 @@ class starter_kit extends module
         }
 
         $skipped = array();
+        $this->uninstall_context = array('entities' => $record['entities']);
+        $this->uninstall_skip_reasons = array();
 
         // Reverse order: scripts, text files, layouts, scenes, objects, classes.
         foreach (array('scripts', 'text_files', 'layouts', 'scenes', 'objects', 'classes') as $type) {
@@ -1468,7 +1505,11 @@ class starter_kit extends module
                 if ($status == 'removed') {
                     unset($record['entities'][$type][$title]);
                 } else {
-                    $skipped[] = isset($entity['title']) ? $entity['title'] : (isset($entity['name']) ? $entity['name'] : $title);
+                    $label = isset($entity['title']) ? $entity['title'] : (isset($entity['name']) ? $entity['name'] : $title);
+                    if (!empty($this->uninstall_skip_reasons[$label])) {
+                        $label .= ' [' . implode(', ', $this->uninstall_skip_reasons[$label]) . ']';
+                    }
+                    $skipped[] = $label;
                 }
             }
         }
@@ -1498,6 +1539,190 @@ class starter_kit extends module
         return $result;
     }
 
+    function isUninstallEntityId($type, $id)
+    {
+        if (empty($this->uninstall_context['entities'][$type])) {
+            return false;
+        }
+        foreach ($this->uninstall_context['entities'][$type] as $item) {
+            if (isset($item['id']) && (int)$item['id'] === (int)$id) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function isUninstallLayoutFile($relative)
+    {
+        if (empty($this->uninstall_context['entities']['layouts'])) {
+            return false;
+        }
+        foreach ($this->uninstall_context['entities']['layouts'] as $item) {
+            if (isset($item['file']) && $item['file'] === $relative) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function isUninstallMethodOwner($method)
+    {
+        if (!empty($method['CLASS_ID']) && $this->isUninstallEntityId('classes', $method['CLASS_ID'])) {
+            return true;
+        }
+        if (!empty($method['OBJECT_ID']) && $this->isUninstallEntityId('objects', $method['OBJECT_ID'])) {
+            return true;
+        }
+        return false;
+    }
+
+    function codeReferencesObject($code, $title)
+    {
+        if (!is_string($code) || $code === '' || $title === '') {
+            return false;
+        }
+        $quoted = preg_quote($title, '/');
+        if (preg_match('/(?<![A-Za-z0-9_])' . $quoted . '\s*\./i', $code)) {
+            return true;
+        }
+        if (preg_match('/(?:getObject|setGlobal|getGlobal|callMethod|callMethodSafe|sg|gg)\s*\(\s*[\'\"]' . $quoted . '[\'\"]/i', $code)) {
+            return true;
+        }
+        return false;
+    }
+
+    function codeCallsScript($code, $title)
+    {
+        if (!is_string($code) || $code === '' || $title === '') {
+            return false;
+        }
+        $quoted = preg_quote($title, '/');
+        if (preg_match('/(?:runScript|runScriptSafe)\s*\(\s*[\'\"]' . $quoted . '[\'\"]/i', $code)) {
+            return true;
+        }
+        if (preg_match('/AllScripts\s*\.\s*' . $quoted . '\b/i', $code)) {
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Find references to an object or script outside the package being uninstalled.
+     * Scanned sources: scenes, layouts (DB and cached files), scripts and methods.
+     */
+    function findExternalReferences($title, $kind, $entity_id = 0)
+    {
+        $refs = array();
+        if ($title === '') {
+            return $refs;
+        }
+        $safe = DBSafe($title);
+        $entity_id = (int)$entity_id;
+
+        if ($kind == 'object') {
+            $scene_rows = SQLSelect("SELECT DISTINCT s.ID, s.TITLE FROM scenes s
+                JOIN elements e ON e.SCENE_ID=s.ID
+                JOIN elm_states st ON st.ELEMENT_ID=e.ID
+                WHERE st.ACTION_OBJECT='" . $safe . "' OR st.LINKED_OBJECT='" . $safe . "'");
+            if (is_array($scene_rows)) {
+                foreach ($scene_rows as $row) {
+                    if (!$this->isUninstallEntityId('scenes', $row['ID'])) {
+                        $refs['scene ' . $row['TITLE']] = 'scene ' . $row['TITLE'];
+                    }
+                }
+            }
+            $scene_rows = SQLSelect("SELECT DISTINCT s.ID, s.TITLE FROM scenes s
+                JOIN elements e ON e.SCENE_ID=s.ID WHERE e.LINKED_OBJECT='" . $safe . "'");
+            if (is_array($scene_rows)) {
+                foreach ($scene_rows as $row) {
+                    if (!$this->isUninstallEntityId('scenes', $row['ID'])) {
+                        $refs['scene ' . $row['TITLE']] = 'scene ' . $row['TITLE'];
+                    }
+                }
+            }
+        } elseif ($kind == 'script') {
+            $scene_rows = SQLSelect("SELECT DISTINCT s.ID, s.TITLE FROM scenes s
+                JOIN elements e ON e.SCENE_ID=s.ID
+                JOIN elm_states st ON st.ELEMENT_ID=e.ID
+                WHERE st.SCRIPT_ID=" . $entity_id);
+            if (is_array($scene_rows)) {
+                foreach ($scene_rows as $row) {
+                    if (!$this->isUninstallEntityId('scenes', $row['ID'])) {
+                        $refs['scene ' . $row['TITLE']] = 'scene ' . $row['TITLE'];
+                    }
+                }
+            }
+        }
+
+        $layouts = SQLSelect("SELECT ID, TITLE, CODE FROM layouts");
+        if (is_array($layouts)) {
+            foreach ($layouts as $layout) {
+                if ($this->isUninstallEntityId('layouts', $layout['ID'])) {
+                    continue;
+                }
+                $hit = ($kind == 'object')
+                    ? $this->codeReferencesObject($layout['CODE'], $title)
+                    : $this->codeCallsScript($layout['CODE'], $title);
+                if ($hit) {
+                    $refs['layout ' . $layout['TITLE']] = 'layout ' . $layout['TITLE'];
+                }
+            }
+        }
+        if (defined('ROOT')) {
+            $files = glob(ROOT . 'cms/layouts/*.html');
+            if (is_array($files)) {
+                foreach ($files as $file) {
+                    $relative = 'cms/layouts/' . basename($file);
+                    if ($this->isUninstallLayoutFile($relative)) {
+                        continue;
+                    }
+                    $code = @file_get_contents($file);
+                    if ($code === false) {
+                        continue;
+                    }
+                    $hit = ($kind == 'object')
+                        ? $this->codeReferencesObject($code, $title)
+                        : $this->codeCallsScript($code, $title);
+                    if ($hit) {
+                        $refs['layout file ' . basename($file)] = 'layout file ' . basename($file);
+                    }
+                }
+            }
+        }
+
+        $scripts = SQLSelect("SELECT ID, TITLE, CODE FROM scripts");
+        if (is_array($scripts)) {
+            foreach ($scripts as $script) {
+                if ($this->isUninstallEntityId('scripts', $script['ID'])) {
+                    continue;
+                }
+                $hit = ($kind == 'object')
+                    ? $this->codeReferencesObject($script['CODE'], $title)
+                    : $this->codeCallsScript($script['CODE'], $title);
+                if ($hit) {
+                    $refs['script ' . $script['TITLE']] = 'script ' . $script['TITLE'];
+                }
+            }
+        }
+
+        $methods = SQLSelect("SELECT ID, TITLE, CODE, CLASS_ID, OBJECT_ID FROM methods");
+        if (is_array($methods)) {
+            foreach ($methods as $method) {
+                if ($this->isUninstallMethodOwner($method)) {
+                    continue;
+                }
+                $hit = ($kind == 'object')
+                    ? $this->codeReferencesObject($method['CODE'], $title)
+                    : $this->codeCallsScript($method['CODE'], $title);
+                if ($hit) {
+                    $refs['method ' . $method['TITLE']] = 'method ' . $method['TITLE'];
+                }
+            }
+        }
+
+        return array_values($refs);
+    }
+
     function removeScript($entity)
     {
         $rec = SQLSelectOne("SELECT * FROM scripts WHERE ID=" . (int)$entity['id']);
@@ -1506,6 +1731,11 @@ class starter_kit extends module
         }
         if (!isset($entity['hash']) || $rec['TITLE'] != $entity['title'] ||
             md5(trim((string)$rec['CODE'])) != $entity['hash']) {
+            return 'skipped';
+        }
+        $refs = $this->findExternalReferences($entity['title'], 'script', (int)$entity['id']);
+        if (count($refs)) {
+            $this->uninstall_skip_reasons[$entity['title']] = $refs;
             return 'skipped';
         }
         SQLExec("DELETE FROM scripts WHERE ID=" . (int)$entity['id']);
@@ -1673,6 +1903,11 @@ class starter_kit extends module
                     return 'skipped'; // user changed generated method code
                 }
             }
+        }
+        $refs = $this->findExternalReferences($entity['title'], 'object', (int)$entity['id']);
+        if (count($refs)) {
+            $this->uninstall_skip_reasons[$entity['title']] = $refs;
+            return 'skipped';
         }
         deleteObject((int)$entity['id']);
         return 'removed';

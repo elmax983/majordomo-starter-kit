@@ -15,6 +15,10 @@
 - Версии пакетов и аддитивные обновления.
 - Локализация RU/EN без изменений словарей ядра.
 - Статический валидатор пакетов и smoke-тест установщика.
+- Безопасное удаление учитывает внешние ссылки из сцен, макетов, скриптов и
+  методов.
+- Кнопка «Сбросить выбранные» (безопасное удаление + установка) на странице
+  модуля.
 - Двуязычные README и гайд для начинающих; схемы интерфейса на русском и
   английском.
 
@@ -39,6 +43,8 @@ Current development version. There is no public release yet.
 - Package versions and additive updates.
 - RU/EN localization without touching core dictionaries.
 - Static package validator and installer smoke test.
+- Safe uninstall accounts for external references in scenes, layouts, scripts and methods.
+- Reset selected action (safe uninstall + install) on the module page.
 - Bilingual READMEs and a beginner guide with Russian and English UI mockups.
 
 **Package versions:** `basic_entities` 1, `clock_chime` 1, `sun_times` 1,

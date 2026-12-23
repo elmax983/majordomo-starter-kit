@@ -150,8 +150,9 @@ selected** button runs an additive update:
    still matches the stored hash;
 4. existing scenes are never rewritten.
 
-User-edited entities are skipped and reported. To fully reset a package, uninstall
-it and install it again.
+User-edited entities are skipped and reported. To fully reset a package, use the
+**Reset selected** button on the module page (safe uninstall followed by a fresh
+install; edited entities are kept).
 
 ## Safety rules
 
@@ -160,16 +161,20 @@ it and install it again.
 2. Re-installing an installed package is a no-op.
 3. Uninstall skips entities that were renamed, extended with new properties or
    methods, or whose generated code was edited.
-4. Classes still used by objects or subclasses are never deleted.
-5. Scenes are removed only when their titles, element sets, button labels and
+4. Classes still used by objects or subclasses are never deleted; child classes
+   are removed before their parents.
+5. An object or script is not removed if external scenes, layouts, scripts or
+   methods reference it (`ACTION_OBJECT`, `%Object.Property%`,
+   `callMethod`/`sg`/`gg`, `runScript`); the found references are reported.
+6. Scenes are removed only when their titles, element sets, button labels and
    actions are unchanged.
-6. Frontend pages are removed only when the database row and the cached
+7. Frontend pages are removed only when the database row and the cached
    `cms/layouts/<ID>.html` file are unchanged; manually edited pages are kept.
-7. Text files are removed only when their content is unchanged.
-8. A package cannot be uninstalled while another installed package requires it;
+8. Text files are removed only when their content is unchanged.
+9. A package cannot be uninstalled while another installed package requires it;
    uninstall the dependent packages first.
-9. Module uninstall (from the module list) only removes the module registry
-   entry; demo packages should be removed explicitly from the module page first.
+10. Module uninstall (from the module list) only removes the module registry
+    entry; demo packages should be removed explicitly from the module page first.
 
 ## Current packages
 
@@ -213,5 +218,6 @@ dependencies, hints, scene actions, layout placeholders and text file names.
 
 The smoke test stubs SQL and `ROOT` to exercise scene, layout and text file
 creation, safe removal and additive package updates (unchanged entities are
-updated or removed, edited ones are kept). It does not check the real database
-schema: run a full install on a test stand before release.
+updated or removed, edited ones are kept). It runs with `E_ALL` and simulates
+`null` from `SQLSelectOne()` when no rows are found. It does not check the real
+database schema: run a full install on a test stand before release.

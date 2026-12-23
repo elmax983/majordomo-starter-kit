@@ -2,7 +2,7 @@
 
 All notable changes to MajorDoMo Starter Kit.
 
-## 0.1.2 — in development (2026-11-22)
+## 0.1.2 — in development (2026-12-23)
 
 Current development version. Not released yet: the version grows while the
 example set is being polished.
@@ -18,6 +18,28 @@ example set is being polished.
 - Module-local dictionaries (`lang/default.php`, `lang/ru.php`).
 - Static package validator and installer smoke test.
 - Bilingual READMEs and a beginner guide with Russian and English UI mockups.
+- **Reset selected** action: safe uninstall followed by a fresh install of the
+  selected packages that were actually removed.
+- External reference check before uninstalling objects and scripts: references
+  from scenes, layouts, scripts and methods keep the entity and are reported.
+- Module-local descriptions for the `clock_chime` and `sun_times` packages.
+
+### Bug fixes
+
+- PHP 8 warnings from missing `SQLSelectOne()` rows no longer appear during
+  conflict checks and uninstall/update.
+- Uninstalling a package removes child classes before parent classes (previously
+  a parent class such as `SK_Device` could remain after `basic_entities`).
+- `{{TOKEN}}` placeholders are now resolved in class, object and script titles,
+  not only in scenes and layouts.
+- Managed text/layout paths are validated against traversal, and object method
+  upgrades no longer create duplicates.
+- Safe uninstall detects edited onchange hooks, changed object classes and
+  edited object method code.
+- Sun times are calculated for local noon, so the date stays correct in any
+  time zone.
+- Installer smoke test runs with `E_ALL` and simulates MajorDoMo's `null` result
+  for missing rows.
 
 ### Packages
 

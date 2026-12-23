@@ -11,6 +11,10 @@ return array(
     'version' => 1,
     'title_key' => 'STARTER_KIT_PKG_CLOCK_TITLE',
     'description_key' => 'STARTER_KIT_PKG_CLOCK_DESC',
+    'texts' => array(
+        'CLOCK_DESC' => 'STARTER_KIT_TEXT_CLOCK_DESC',
+        'CLOCK_OBJ_DESC' => 'STARTER_KIT_TEXT_CLOCK_OBJ_DESC'
+    ),
     'hints' => array(
         'shows' => 'STARTER_KIT_HINT_CLOCK_SHOWS',
         'adapt' => 'STARTER_KIT_HINT_CLOCK_ADAPT'
@@ -19,7 +23,7 @@ return array(
         array(
             'title' => 'SK_Clock',
             'parent' => 'Timer',
-            'description' => 'Starter Kit: time and chime demo',
+            'description' => '{{CLOCK_DESC}}',
             'properties' => array(
                 'enabled' => array(),
                 'sayChime' => array(),
@@ -37,7 +41,7 @@ return array(
         array(
             'title' => 'StarterClock',
             'class' => 'SK_Clock',
-            'description' => 'Starter Kit: updates the current time and counts chimes',
+            'description' => '{{CLOCK_OBJ_DESC}}',
             'properties' => array(
                 'enabled' => 1,
                 'sayChime' => 0,

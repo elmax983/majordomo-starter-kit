@@ -12,6 +12,11 @@ return array(
     'version' => 1,
     'title_key' => 'STARTER_KIT_PKG_SUN_TITLE',
     'description_key' => 'STARTER_KIT_PKG_SUN_DESC',
+    'texts' => array(
+        'SUN_DESC' => 'STARTER_KIT_TEXT_SUN_DESC',
+        'SUN_OBJ_DESC' => 'STARTER_KIT_TEXT_SUN_OBJ_DESC',
+        'SUN_SCRIPT_DESC' => 'STARTER_KIT_TEXT_SUN_SCRIPT_DESC'
+    ),
     'hints' => array(
         'shows' => 'STARTER_KIT_HINT_SUN_SHOWS',
         'adapt' => 'STARTER_KIT_HINT_SUN_ADAPT'
@@ -20,7 +25,7 @@ return array(
         array(
             'title' => 'SK_Sun',
             'parent' => 'Timer',
-            'description' => 'Starter Kit: offline sun times and day parts',
+            'description' => '{{SUN_DESC}}',
             'properties' => array(
                 'latitude' => array(),
                 'longitude' => array(),
@@ -43,7 +48,7 @@ return array(
         array(
             'title' => 'StarterSun',
             'class' => 'SK_Sun',
-            'description' => 'Starter Kit: sun times for the configured coordinates',
+            'description' => '{{SUN_OBJ_DESC}}',
             'properties' => array(
                 // Example coordinates (Moscow). Change latitude/longitude
                 // to the values for your own city.
@@ -88,7 +93,7 @@ CODE
     'scripts' => array(
         array(
             'title' => 'SK_SunTimes',
-            'description' => 'Starter Kit: calculates sunrise, sunset and twilight times for StarterSun',
+            'description' => '{{SUN_SCRIPT_DESC}}',
             'code' => <<<'CODE'
 $latitude_raw = trim(gg('StarterSun.latitude'));
 $longitude_raw = trim(gg('StarterSun.longitude'));

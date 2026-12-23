@@ -116,6 +116,10 @@ Updates are additive and conservative:
   them;
 - existing scenes are never rewritten.
 
+The **Reset selected** button safely uninstalls and reinstalls the selected
+packages (handy on a test stand or to restore the demo cleanly). Edited entities
+are kept, just like on a regular uninstall.
+
 Version history: [`CHANGELOG.md`](CHANGELOG.md) and [`RELEASES.md`](RELEASES.md).
 
 ## Safety
@@ -123,6 +127,8 @@ Version history: [`CHANGELOG.md`](CHANGELOG.md) and [`RELEASES.md`](RELEASES.md)
 - Installation aborts if an entity with the same title already exists.
 - Re-installing an installed package is a no-op.
 - Uninstall skips renamed, extended or edited entities.
+- Objects and scripts referenced by external scenes, layouts, scripts or methods
+  are kept and the references are reported.
 - Classes still used by objects or subclasses are never deleted.
 - A package cannot be removed while another installed package requires it.
 - State, versions and created IDs live in `project_modules.DATA` of the
