@@ -41,6 +41,12 @@ example set is being polished.
   mode switches, help actions).
 - Installer support for assets, locations, devices, patterns, plans, commands
   and multi-state scene elements; safe uninstall and update for all of them.
+- Market archive build script `tools/build_market_archive.sh` (clean
+  `starter_kit.tar.gz` with `starter_kit/modules/starter_kit` and
+  `starter_kit/templates/starter_kit`).
+- Uninstalling a package with renamed/edited entities now keeps those entities
+  as user entities and still clears the package from the installed state, so
+  other packages can be removed and the kept entity is not lost.
 
 ### Bug fixes
 

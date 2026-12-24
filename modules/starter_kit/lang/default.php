@@ -1,7 +1,7 @@
 <?php
 return array (
   'STARTER_KIT_TITLE' => 'Starter Kit',
-  'STARTER_KIT_INTRO' => 'Optional demo packages for a fresh installation. Entities are created as regular MajorDoMo classes, objects and scripts; nothing is changed in the core or in the database schema.',
+  'STARTER_KIT_INTRO' => 'Optional demo packages for a fresh installation. Entities are created as regular MajorDoMo classes, objects and scripts; nothing is changed in the core or in the database schema. Dependencies are shown next to each package. To keep an entity on uninstall, rename it: renamed and edited entities stay in the system, everything else is removed.',
   'STARTER_KIT_PACKAGE' => 'Package',
   'STARTER_KIT_STATUS' => 'Status',
   'STARTER_KIT_INSTALLED' => 'Installed',
@@ -11,7 +11,7 @@ return array (
   'STARTER_KIT_RESET_SELECTED' => 'Reset selected',
   'STARTER_KIT_CONFIRM_RESET' => 'Remove and install the selected packages again?',
   'STARTER_KIT_CONFIRM_UNINSTALL' => 'Remove the selected packages?',
-  'STARTER_KIT_UNINSTALL_WARNING' => 'Uninstall removes only entities created by this module and left unchanged. Modified or already used entities are kept and reported.',
+  'STARTER_KIT_UNINSTALL_WARNING' => 'Uninstall removes only entities created by this module and left unchanged. To keep an entity, rename it before uninstalling: renamed, modified or still-used entities stay in the system and are reported.',
   'STARTER_KIT_NOTHING_SELECTED' => 'No packages selected.',
   'STARTER_KIT_ALREADY_INSTALLED' => 'already installed, skipped',
   'STARTER_KIT_CONFLICT' => 'Existing entities with the same names were found, package skipped',
@@ -61,7 +61,7 @@ return array (
   'STARTER_KIT_TEXT_GUIDE_PKG_HINTS' => 'this guide and per-package hints on the module page.',
   'STARTER_KIT_TEXT_GUIDE_PKG_CLOCK' => 'onNewMinute / onNewHour / onNewDay demo with quiet hours.',
   'STARTER_KIT_TEXT_GUIDE_PKG_SUN' => 'offline sunrise, sunset and twilight for your coordinates.',
-  'STARTER_KIT_TEXT_GUIDE_SAFE' => 'Safety: uninstall removes only unchanged entities created by this module. Edited objects, classes, scenes, pages and text files are kept and reported.',
+  'STARTER_KIT_TEXT_GUIDE_SAFE' => 'Safety: uninstall removes only unchanged entities created by this module. To keep something, rename it first: renamed and edited entities stay in the system as yours, the rest is removed. Dependent packages are removed before their dependencies.',
   'STARTER_KIT_TEXT_GUIDE_LINK' => 'Docs: README.md, README.en.md and docs/GUIDE.ru.md / docs/GUIDE.en.md in the repository.',
   'STARTER_KIT_PKG_MODES_TITLE' => 'Working modes',
   'STARTER_KIT_PKG_MODES_DESC' => 'Three standard OperationalModes objects (Debug, Guest, Vacation) with a StarterModes summary hub and toggle scripts. Requires Basic entities.',
@@ -321,4 +321,5 @@ return array (
   'STARTER_KIT_TEXT_DEV_HTML' => 'HTML widget',
   'STARTER_KIT_TEXT_DEV_HTML_DATA' => '<b>Starter Kit HTML</b><br>This device shows arbitrary HTML or a template.',
   'STARTER_KIT_TEXT_DEV_CAMERA_PREVIEW' => '<div style="padding:24px;text-align:center;color:#4a5568;">Demo camera preview</div>',
+  'STARTER_KIT_TEXT_GUIDE_DEPS' => 'Dependencies: Devices and rooms is the base. Modes requires Devices and rooms. Scenes and Scripts require Devices and rooms + Modes. Hints requires Devices and rooms. Panel requires Devices and rooms, Modes, Scenes, Scripts and Hints. Apartment plan requires Devices and rooms. Behaviour templates require Devices and rooms, Modes, Scenes and Scripts. Control menu requires Devices and rooms, Modes, Scenes, Scripts and Hints. Clock and chime and Time and sun have no dependencies.',
 );

@@ -1477,12 +1477,21 @@ class starter_kit extends module
             }
         }
         if (!empty($entity['object_id'])) {
-            $object_rec = SQLSelectOne("SELECT o.ID, c.TITLE AS CLASS_TITLE FROM objects o LEFT JOIN classes c ON c.ID=o.CLASS_ID WHERE o.ID=" . (int)$entity['object_id']);
-            if (!empty($object_rec['ID']) && $object_rec['CLASS_TITLE'] === 'Rooms') {
-                deleteObject((int)$entity['object_id']);
+            $object_rec = SQLSelectOne("SELECT o.ID, o.TITLE, c.TITLE AS CLASS_TITLE FROM objects o LEFT JOIN classes c ON c.ID=o.CLASS_ID WHERE o.ID=" . (int)$entity['object_id']);
+            if (!empty($object_rec['ID'])) {
+                if ($object_rec['CLASS_TITLE'] !== 'Rooms' || $object_rec['TITLE'] !== $entity['object']) {
+                    $this->uninstall_skip_reasons[$entity['title']][] = 'room object renamed or changed';
+                    return 'skipped';
+                }
             }
         }
         SQLExec("DELETE FROM locations WHERE ID=" . (int)$entity['id']);
+        if (!empty($entity['object_id'])) {
+            $object_rec = SQLSelectOne("SELECT ID FROM objects WHERE ID=" . (int)$entity['object_id']);
+            if (!empty($object_rec['ID'])) {
+                deleteObject((int)$entity['object_id']);
+            }
+        }
         return 'removed';
     }
 
@@ -1591,6 +1600,12 @@ class starter_kit extends module
             return 'skipped';
         }
         $object_rec = SQLSelectOne("SELECT * FROM objects WHERE TITLE='" . DBSafe($entity['object']) . "'");
+        if (empty($object_rec['ID'])) {
+            $system_object = SQLSelectOne("SELECT ID, TITLE FROM objects WHERE `SYSTEM`='" . DBSafe($entity['system']) . "'");
+            if (!empty($system_object['ID'])) {
+                return 'skipped'; // linked object was renamed by the user
+            }
+        }
         if (!empty($object_rec['ID']) && !empty($entity['class'])) {
             $class_rec = SQLSelectOne("SELECT TITLE FROM classes WHERE ID=" . (int)$object_rec['CLASS_ID']);
             if (empty($class_rec['TITLE']) || $class_rec['TITLE'] !== $entity['class']) {
@@ -2633,7 +2648,18 @@ class starter_kit extends module
         }
 
         $skipped = array();
-        $this->uninstall_context = array('entities' => $record['entities']);
+        $context_entities = array();
+        foreach ($record['entities'] as $entity_type => $entity_items) {
+            if (!is_array($entity_items)) {
+                continue;
+            }
+            foreach ($entity_items as $entity_key => $entity_item) {
+                if (!$this->isUninstallEntityRenamed($entity_type, $entity_item)) {
+                    $context_entities[$entity_type][$entity_key] = $entity_item;
+                }
+            }
+        }
+        $this->uninstall_context = array('entities' => $context_entities);
         $this->uninstall_skip_reasons = array();
 
         // Reverse order of dependencies.
@@ -2675,9 +2701,12 @@ class starter_kit extends module
                 if ($status == 'removed') {
                     unset($record['entities'][$type][$title]);
                 } else {
-                    $label = isset($entity['title']) ? $entity['title'] : (isset($entity['name']) ? $entity['name'] : $title);
-                    if (!empty($this->uninstall_skip_reasons[$label])) {
-                        $label .= ' [' . implode(', ', $this->uninstall_skip_reasons[$label]) . ']';
+                    // The kept entity becomes external: later removals must see its references.
+                    unset($this->uninstall_context['entities'][$type][$title]);
+                    $old_label = isset($entity['title']) ? $entity['title'] : (isset($entity['name']) ? $entity['name'] : $title);
+                    $label = $this->getUninstallDisplayTitle($type, $entity, $old_label);
+                    if (!empty($this->uninstall_skip_reasons[$old_label])) {
+                        $label .= ' [' . implode(', ', $this->uninstall_skip_reasons[$old_label]) . ']';
                     }
                     $skipped[] = $label;
                 }
@@ -2702,7 +2731,10 @@ class starter_kit extends module
                 'TEXT' => $this->lang($package['title_key'], $package_id) . ': ' . $this->lang('STARTER_KIT_UNINSTALL_DONE')
             );
         } else {
-            $this->config['installed'][$package_id] = $record;
+            // Kept entities stay in the system as user entities; the package
+            // itself is uninstalled so other packages are not blocked.
+            unset($this->config['installed'][$package_id]);
+            $result['ok'] = true;
             $result['messages'][] = array(
                 'CLASS' => 'warning',
                 'TEXT' => $this->lang($package['title_key'], $package_id) . ': ' .
@@ -2710,6 +2742,64 @@ class starter_kit extends module
             );
         }
         return $result;
+    }
+
+    function getUninstallDisplayTitle($type, $entity, $fallback)
+    {
+        if (!is_array($entity)) {
+            return $fallback;
+        }
+        if (in_array($type, array('classes', 'objects', 'scripts', 'scenes', 'layouts', 'plans', 'patterns', 'commands', 'locations', 'devices'), true)) {
+            $rec = SQLSelectOne("SELECT TITLE FROM " . $type . " WHERE ID=" . (int)(isset($entity['id']) ? $entity['id'] : 0));
+            if (!empty($rec['TITLE'])) {
+                return $rec['TITLE'];
+            }
+        }
+        if ($type == 'text_files' && !empty($entity['file'])) {
+            return basename($entity['file']);
+        }
+        if ($type == 'assets' && !empty($entity['target'])) {
+            return basename($entity['target']);
+        }
+        return $fallback;
+    }
+
+    function isUninstallEntityRenamed($type, $entity)
+    {
+        if (!is_array($entity)) {
+            return false;
+        }
+        if ($type == 'classes' || $type == 'objects') {
+            $table = $type == 'classes' ? 'classes' : 'objects';
+            $rec = SQLSelectOne("SELECT TITLE FROM " . $table . " WHERE ID=" . (int)(isset($entity['id']) ? $entity['id'] : 0));
+            return !empty($rec['TITLE']) && isset($entity['title']) && $rec['TITLE'] !== $entity['title'];
+        }
+        if ($type == 'scripts' || $type == 'scenes' || $type == 'layouts' || $type == 'plans' || $type == 'patterns' || $type == 'commands' || $type == 'locations') {
+            $table = $type;
+            $rec = SQLSelectOne("SELECT TITLE FROM " . $table . " WHERE ID=" . (int)(isset($entity['id']) ? $entity['id'] : 0));
+            return !empty($rec['TITLE']) && isset($entity['title']) && $rec['TITLE'] !== $entity['title'];
+        }
+        if ($type == 'devices') {
+            $rec = SQLSelectOne("SELECT ID, TITLE, LINKED_OBJECT, TYPE FROM devices WHERE ID=" . (int)(isset($entity['id']) ? $entity['id'] : 0));
+            if (empty($rec['ID'])) {
+                return false;
+            }
+            return (isset($entity['title']) && $rec['TITLE'] !== $entity['title']) ||
+                (isset($entity['object']) && $rec['LINKED_OBJECT'] !== $entity['object']) ||
+                (isset($entity['type']) && $rec['TYPE'] !== $entity['type']);
+        }
+        if ($type == 'text_files') {
+            if (!defined('ROOT') || empty($entity['file']) || !isset($entity['hash'])) {
+                return false;
+            }
+            $path = ROOT . $entity['file'];
+            if (!is_file($path)) {
+                return false;
+            }
+            $content = @file_get_contents($path);
+            return $content !== false && md5(trim($content)) !== $entity['hash'];
+        }
+        return false;
     }
 
     function isUninstallEntityId($type, $id)
@@ -2889,6 +2979,73 @@ class starter_kit extends module
                     : $this->codeCallsScript($method['CODE'], $title);
                 if ($hit) {
                     $refs['method ' . $method['TITLE']] = 'method ' . $method['TITLE'];
+                }
+            }
+        }
+
+        $patterns = SQLSelect("SELECT ID, TITLE, SCRIPT, SCRIPT_EXIT FROM patterns");
+        if (is_array($patterns)) {
+            foreach ($patterns as $pattern) {
+                if ($this->isUninstallEntityId('patterns', $pattern['ID'])) {
+                    continue;
+                }
+                $hit = ($kind == 'object')
+                    ? ($this->codeReferencesObject($pattern['SCRIPT'], $title) || $this->codeReferencesObject($pattern['SCRIPT_EXIT'], $title))
+                    : ($this->codeCallsScript($pattern['SCRIPT'], $title) || $this->codeCallsScript($pattern['SCRIPT_EXIT'], $title));
+                if ($hit) {
+                    $refs['pattern ' . $pattern['TITLE']] = 'pattern ' . $pattern['TITLE'];
+                }
+            }
+        }
+
+        $commands = SQLSelect("SELECT ID, TITLE, LINKED_OBJECT, DATA, CODE FROM commands");
+        if (is_array($commands)) {
+            foreach ($commands as $command) {
+                if ($this->isUninstallEntityId('commands', $command['ID'])) {
+                    continue;
+                }
+                if ($kind == 'object') {
+                    $hit = ($command['LINKED_OBJECT'] === $title) ||
+                        $this->codeReferencesObject($command['DATA'], $title) ||
+                        $this->codeReferencesObject($command['CODE'], $title);
+                } else {
+                    $hit = $this->codeCallsScript($command['DATA'], $title) || $this->codeCallsScript($command['CODE'], $title);
+                }
+                if ($hit) {
+                    $refs['menu ' . $command['TITLE']] = 'menu ' . $command['TITLE'];
+                }
+            }
+        }
+
+        $plans = SQLSelect("SELECT * FROM plans");
+        if (is_array($plans)) {
+            foreach ($plans as $plan) {
+                if ($this->isUninstallEntityId('plans', $plan['ID'])) {
+                    continue;
+                }
+                $hit = false;
+                $states = SQLSelect("SELECT TITLE, LINKED_OBJECT, ACTION_OBJECT FROM plan_states WHERE PLAN_ID=" . (int)$plan['ID']);
+                if (is_array($states)) {
+                    foreach ($states as $plan_state) {
+                        if ($kind == 'object') {
+                            if ($plan_state['LINKED_OBJECT'] === $title || $plan_state['ACTION_OBJECT'] === $title) {
+                                $hit = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+                if (!$hit && defined('ROOT') && !empty($plan['IMAGE'])) {
+                    $plan_file = ROOT . 'cms/plans/' . $plan['IMAGE'];
+                    if (is_file($plan_file)) {
+                        $plan_code = @file_get_contents($plan_file);
+                        $hit = ($kind == 'object')
+                            ? $this->codeReferencesObject($plan_code, $title)
+                            : $this->codeCallsScript($plan_code, $title);
+                    }
+                }
+                if ($hit) {
+                    $refs['plan ' . $plan['TITLE']] = 'plan ' . $plan['TITLE'];
                 }
             }
         }

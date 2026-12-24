@@ -132,11 +132,15 @@ Edited entities are kept and reported.
 
 ## Step 9. Uninstall
 
-1. Remove dependent packages first: Panel, then Scenes/Scripts/Hints/Modes, then
-   Basic entities.
-2. Edited objects, classes, scenes, pages and files are kept: this protects your
-   work.
-3. Full reset: use the **Reset selected** button on the module page (safe
+1. Remove dependent packages first: Control menu, Behaviour templates, Apartment
+   plan, Panel, Hints, Scripts, Scenes, Modes, then Devices and rooms. The module
+   page shows what each package requires (`Requires` / `Required by`).
+2. Edited objects, classes, devices, rooms, scenes, pages and files are kept:
+   this protects your work.
+3. **To keep something, simply rename it before uninstalling.** A renamed entity
+   stays in the system as yours while the rest is removed; the package itself is
+   considered uninstalled, so dependent packages can be removed too.
+4. Full reset: use the **Reset selected** button on the module page (safe
    uninstall followed by a fresh install). If an object or script is referenced
    by an external scene, layout, script or method, it is kept and the references
    are listed in the message.

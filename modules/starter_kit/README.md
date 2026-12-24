@@ -161,7 +161,9 @@ install; edited entities are kept).
    already exists.
 2. Re-installing an installed package is a no-op.
 3. Uninstall skips entities that were renamed, extended with new properties or
-   methods, or whose generated code was edited.
+   methods, or whose generated code was edited. Rename an entity to keep it on
+   uninstall: it stays as a user entity and the package is considered uninstalled,
+   so dependent packages are not blocked.
 4. Classes still used by objects or subclasses are never deleted; child classes
    are removed before their parents.
 5. An object or script is not removed if external scenes, layouts, scripts or

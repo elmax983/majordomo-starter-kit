@@ -40,6 +40,7 @@ return array(
         'GUIDE_PKG_PLANS' => 'STARTER_KIT_TEXT_GUIDE_PKG_PLANS',
         'GUIDE_PKG_PATTERNS' => 'STARTER_KIT_TEXT_GUIDE_PKG_PATTERNS',
         'GUIDE_PKG_MENU' => 'STARTER_KIT_TEXT_GUIDE_PKG_MENU',
+        'GUIDE_DEPS' => 'STARTER_KIT_TEXT_GUIDE_DEPS',
         'GUIDE_SAFE' => 'STARTER_KIT_TEXT_GUIDE_SAFE',
         'GUIDE_LINK' => 'STARTER_KIT_TEXT_GUIDE_LINK'
     ),
@@ -86,6 +87,8 @@ return array(
 - Apartment plan: {{GUIDE_PKG_PLANS}}
 - Behaviour templates: {{GUIDE_PKG_PATTERNS}}
 - Control menu: {{GUIDE_PKG_MENU}}
+
+{{GUIDE_DEPS}}
 
 {{GUIDE_SAFE}}
 

@@ -139,11 +139,28 @@ are kept, just like on a regular uninstall.
 
 Version history: [`CHANGELOG.md`](CHANGELOG.md) and [`RELEASES.md`](RELEASES.md).
 
+## Package dependencies
+
+- **Devices and rooms** — the base package, no dependencies.
+- **Working modes** — requires Devices and rooms.
+- **Scenes** and **Scripts** — require Devices and rooms + Working modes.
+- **Hints** — requires Devices and rooms.
+- **Panel** — requires Devices and rooms, Working modes, Scenes, Scripts and Hints.
+- **Apartment plan** — requires Devices and rooms.
+- **Behaviour templates** — require Devices and rooms, Working modes, Scenes and
+  Scripts.
+- **Control menu** — requires Devices and rooms, Working modes, Scenes, Scripts
+  and Hints.
+- **Clock and chime**, **Time and sun** — no dependencies.
+
 ## Safety
 
 - Installation aborts if an entity with the same title already exists.
 - Re-installing an installed package is a no-op.
-- Uninstall skips renamed, extended or edited entities.
+- Uninstall skips renamed, extended or edited entities. **To keep an entity,
+  simply rename it before uninstalling** — it stays in the system as yours while
+  the rest is removed. The package itself is then considered uninstalled, so
+  dependent packages can be removed too.
 - Objects and scripts referenced by external scenes, layouts, scripts or methods
   are kept and the references are reported.
 - Classes still used by objects or subclasses are never deleted.
