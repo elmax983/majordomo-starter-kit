@@ -63,23 +63,39 @@ package list and values depend on your system.
 
 ## Packages
 
-- **Basic entities** — `SK_Device` → `SK_Lamp` / `SK_Sensor` / `SK_Button` /
-  `SK_Thermostat`, `SK_Room`, demo objects, class templates and the
-  `SK_EntitiesDemo` script: properties, methods and `onchange` hooks.
+- **Devices and rooms** — real simple devices of every `devices` module type
+  (relay, dimmer, RGB, thermostat, climate, TV, media, vacuum, group, motion,
+  temperature/humidity/CO2/pressure/power/light/leak/smoke sensors, door/window,
+  camera, button, counter, HTML and more) plus five demo rooms (Locations,
+  `Rooms` class) with temperature, humidity and activity values. Devices are
+  linked to rooms (`LOCATION_ID` and `linkedRoom`) and visible in the regular
+  **Devices** and **Locations** sections; properties are configured and class
+  methods work.
 - **Clock and chime** — `SK_Clock` / `StarterClock`: current time, quiet hours,
   chime counter, optional `say()`; `onNewMinute`, `onNewHour`, `onNewDay`.
 - **Time and sun** — `SK_Sun` / `StarterSun` + `SK_SunTimes`: sunrise, sunset,
   civil/nautical/astronomical twilight and `dayPart`, offline.
 - **Working modes** — standard `OperationalModes` objects (`Debug`, `Guests`,
   `Vacation`), the `StarterModes` hub and toggle scripts.
-- **Scenes** — six scenes: Good morning, Good night, Away, Home, Movie night,
-  Guests. Scene buttons call `StarterScenes` methods.
-- **Scripts** — welcome message, offline health check, presence simulation,
-  two-slot schedule and a report written to a text file.
+- **Scenes** — seven visual scenes on the apartment plan: a home control scene
+  (lamp/relay switches, temperature/humidity/thermostat informers, motion
+  warning, modes, buttons) and six scenario scenes (Good morning, Good night,
+  Movie night, Away, Home, Guests) with action buttons and live elements.
+- **Scripts** — welcome message, offline health check, presence simulation on a
+  dimmer, two-slot schedule and a report written to a text file.
 - **Hints** — a beginner guide in `cms/texts/starter_kit_hints.txt`, the
   `SK_ShowHints` script and per-package hints on the module page.
-- **Panel** — a frontend tab with live cards for devices, room, modes, scenes,
-  scripts and hints (`%Object.Property|10%`).
+- **Panel** — the first frontend tab with live cards for the room, light,
+  climate, sensors, scenes, modes, scripts and hints.
+- **Apartment plan** — an interactive SVG plan (`Plans`): rooms, lamp,
+  thermostat, motion, door, window, smoke/leak indicators and live temperature
+  and humidity values; elements are clickable.
+- **Behaviour templates** — ready `patterns`: voice/text commands (good morning,
+  light on/off, temperature, status) and conditional rules (motion turns the
+  light on; leak sensor raises an alert).
+- **Control menu** — a configured menu on the main page (`commands`): status
+  card, lamp switch, brightness slider, relay switch, thermostat target, scene
+  buttons, mode switches and help actions.
 
 ### Working modes
 
@@ -93,20 +109,21 @@ package list and values depend on your system.
 Toggle them with `SK_ModeDebug`, `SK_ModeGuest`, `SK_ModeVacation`,
 `SK_ModesOff`, or the Guests scene.
 
-### Templates and text files
+### Text files and assets
 
-- `SK_*` classes get a standard display template (`classes.TEMPLATE`): for
-  example, the lamp shows its status and brightness.
 - Text files are created in `cms/texts/` and are visible in
   **Control panel → Text files**.
 - `SK_ShowHints` reads the guide and puts it into `StarterHints.text` for the
   panel.
 - `SK_Report` writes a report to `cms/texts/starter_kit_report.txt`.
+- The SVG plan and scene background live in `cms/plans/<ID>.svg` and
+  `cms/scenes/backgrounds/starter_kit_floorplan.svg`.
 
 ## Versions and updates
 
-Every package has an integer version. The module page shows the installed and
-available versions and an **Update selected** button.
+Packages are versioned internally for safe updates, but versions are not shown
+in the interface. The module page provides **Install selected**, **Update
+selected**, **Reset selected** and **Uninstall selected** buttons.
 
 Updates are additive and conservative:
 

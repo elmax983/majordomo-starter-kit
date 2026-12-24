@@ -2,16 +2,17 @@
 
 **English** | [Русский](README.ru.md)
 
-**Module version: 0.1.2 (in development).**
-
 Optional MajorDoMo module that installs demo packages into a fresh system.
 
 ## Principles
 
 - No core changes and no database schema changes.
 - Module-local language files live in `lang/`; core dictionaries are not modified.
-- Only regular MajorDoMo entities are created: classes, properties, objects,
-  methods, scripts, scenes, layouts and text files.
+- Only regular MajorDoMo entities are created: locations/rooms, simple devices,
+  classes, properties, objects, methods, scripts, patterns, plans, scenes,
+  commands, layouts, assets and text files.
+- Package versions are not shown on the module page; buttons are install,
+  update, reset and uninstall selected.
 - Nothing is installed automatically: an administrator selects packages on the
   module page (`admin.php?action=starter_kit`).
 - Only entities created by this module are removed, and only if they were not
@@ -178,28 +179,26 @@ install; edited entities are kept).
 
 ## Current packages
 
-- `clock_chime` v1 — `SK_Clock` / `StarterClock`: current time, quiet hours,
+- `basic_entities` — 34 simple devices of every `devices` module type and five
+  demo Locations (`Rooms` class) with climate and activity values; devices are
+  linked to rooms and visible in the regular sections.
+- `clock_chime` — `SK_Clock` / `StarterClock`: current time, quiet hours,
   chime counter, optional `say()`.
-- `sun_times` v1 — `SK_Sun` / `StarterSun` + `SK_SunTimes` script: sunrise,
-  sunset, civil/nautical/astronomical twilight and `dayPart` using PHP
-  `date_sun_info()`.
-- `basic_entities` v1 — `SK_Device` base class and `SK_Lamp` / `SK_Sensor` /
-  `SK_Button` / `SK_Thermostat`, `SK_Room`, class templates, demo objects and
-  `SK_EntitiesDemo`.
-- `modes` v1 — three `OperationalModes` objects (Debug, Guests, Vacation),
-  `SK_Modes` / `StarterModes` summary hub and toggle scripts; requires
-  `basic_entities`.
-- `scenes` v2 — six scenes (Good morning, Good night, Away, Home, Movie night,
-  Guests) driven by `SK_Scene` / `StarterScenes`; requires `basic_entities` and
-  `modes`.
-- `scripts` v2 — welcome message, offline health check, presence simulation,
-  two-slot schedule, report to a text file (`SK_Scripts`, `SK_Presence`,
-  `SK_Schedule`); requires `basic_entities` and `modes`.
-- `hints` v1 — `starter_kit_hints.txt`, `SK_Hints` / `StarterHints` and
-  `SK_ShowHints`; requires `basic_entities`.
-- `panel` v2 — a frontend tab with live cards for the lamp, sensor, thermostat,
-  room, modes, scenes, scripts and hints; requires `basic_entities`, `modes`,
-  `scenes`, `scripts` and `hints`.
+- `sun_times` — `SK_Sun` / `StarterSun` + `SK_SunTimes`: sunrise, sunset,
+  twilight and `dayPart` via `date_sun_info()`.
+- `modes` — three `OperationalModes` objects (Debug, Guests, Vacation),
+  `SK_Modes` / `StarterModes` hub and toggle scripts.
+- `scenes` — seven visual scenes on the SVG plan: home control and six scenarios
+  (Good morning, Good night, Movie night, Away, Home, Guests).
+- `scripts` — welcome, offline health check, presence simulation, two-slot
+  schedule and report to a text file.
+- `hints` — `starter_kit_hints.txt`, `SK_Hints` / `StarterHints` and
+  `SK_ShowHints`.
+- `panel` — first frontend tab with live cards for room, light, climate,
+  sensors, scenes, modes, scripts and hints.
+- `plans` — interactive SVG apartment plan with live states and click actions.
+- `patterns` — message and conditional behaviour templates with action code.
+- `menu` — configured control menu on the main page.
 
 `SK_Presence` and `SK_Schedule` are `Timer` subclasses, so their
 `onNewMinute` / `onNewDay` methods start receiving calls after `cycle_main`

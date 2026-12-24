@@ -29,6 +29,28 @@ $sceneTitles = array();
 $layoutRefs = array();
 $layoutTitles = array();
 $textFileNames = array();
+$locationTitles = array();
+$deviceTitles = array();
+$patternTitles = array();
+$planTitles = array();
+$commandTitles = array();
+$assetTargets = array();
+$deviceTypeClasses = array(
+    'group' => 'SGroups', 'relay' => 'SRelays', 'vacuum' => 'SVacuums',
+    'media' => 'SMedias', 'tv' => 'STVs', 'thermostat' => 'SThermostats',
+    'ac' => 'SAirConditioners', 'dimmer' => 'SDimmers', 'rgb' => 'SRGB',
+    'group_state' => 'SGroupStates', 'motion' => 'SMotions', 'camera' => 'SCameras',
+    'openclose' => 'SOpenClose', 'openable' => 'SOpenable', 'leak' => 'SLeak',
+    'smoke' => 'SSmoke', 'counter' => 'SCounters', 'button' => 'SButtons',
+    'sensor_general' => 'SGeneralSensors', 'sensor_temp' => 'STempSensors',
+    'sensor_humidity' => 'SHumSensors', 'sensor_moisture' => 'SMoistureSensors',
+    'sensor_co2' => 'SCO2Sensors', 'sensor_radiation' => 'SRadiationSensors',
+    'sensor_state' => 'SStateSensors', 'sensor_percentage' => 'SPercentageSensors',
+    'sensor_pressure' => 'SPressureSensors', 'sensor_power' => 'SPowerSensors',
+    'sensor_voltage' => 'SVoltageSensors', 'sensor_current' => 'SCurrentSensors',
+    'sensor_light' => 'SLightSensors', 'html' => 'SHTML',
+    'sensor_temphum' => 'STempHumSensors'
+);
 
 // Standard classes shipped with the MajorDoMo schema. Package classes may
 // inherit from them without defining them.
@@ -38,7 +60,8 @@ $coreClasses = array(
     'SRGB', 'SMotions', 'SCameras', 'SOpenClose', 'SOpenable', 'SLeak', 'SSmoke',
     'SCounters', 'SButtons', 'SSensors', 'SGeneralSensors', 'STempSensors',
     'SHumSensors', 'SStateSensors', 'SPercentageSensors', 'SPressureSensors',
-    'SPowerSensors', 'SVoltageSensors', 'SCurrentSensors', 'SLightSensors', 'SHTML'
+    'SPowerSensors', 'SVoltageSensors', 'SCurrentSensors', 'SLightSensors', 'SHTML',
+    'STempHumSensors', 'SMoistureSensors', 'SCO2Sensors', 'SRadiationSensors'
 );
 
 function validate_lint($code, $label, &$errors)
@@ -247,20 +270,31 @@ function validate_entities($package, $type, &$errors, &$warnings, &$classTitles,
                 if ($elementTitle == '') {
                     $errors[] = $package['id'] . ': scene ' . $title . ' has an element without a title';
                 }
-                $actionObject = isset($element['action_object']) ? $element['action_object'] : '';
-                $actionMethod = isset($element['action_method']) ? $element['action_method'] : '';
-                if (($actionObject == '') !== ($actionMethod == '')) {
-                    $errors[] = $package['id'] . ': scene ' . $title . ' element ' . $elementTitle .
-                        ' must define both action_object and action_method';
+                $scene_state_sources = array();
+                if (isset($element['action_object']) || isset($element['action_method'])) {
+                    $scene_state_sources[] = $element;
                 }
-                if ($actionObject != '') {
-                    $sceneActions[] = array(
-                        'package' => $package['id'],
-                        'scene' => $title,
-                        'element' => $elementTitle,
-                        'object' => $actionObject,
-                        'method' => $actionMethod
-                    );
+                if (isset($element['states']) && is_array($element['states'])) {
+                    foreach ($element['states'] as $scene_state) {
+                        $scene_state_sources[] = $scene_state;
+                    }
+                }
+                foreach ($scene_state_sources as $scene_source) {
+                    $actionObject = isset($scene_source['action_object']) ? $scene_source['action_object'] : '';
+                    $actionMethod = isset($scene_source['action_method']) ? $scene_source['action_method'] : '';
+                    if (($actionObject == '') !== ($actionMethod == '')) {
+                        $errors[] = $package['id'] . ': scene ' . $title . ' element ' . $elementTitle .
+                            ' must define both action_object and action_method';
+                    }
+                    if ($actionObject != '') {
+                        $sceneActions[] = array(
+                            'package' => $package['id'],
+                            'scene' => $title,
+                            'element' => $elementTitle,
+                            'object' => $actionObject,
+                            'method' => $actionMethod
+                        );
+                    }
                 }
             }
         }
@@ -322,6 +356,197 @@ function validate_entities($package, $type, &$errors, &$warnings, &$classTitles,
                 $errors[] = $package['id'] . ': text file ' . $name . ' has no content';
             }
         }
+    }
+}
+
+function validate_command_list($package, $commands, $parent_key, &$errors, &$warnings, &$commandTitles)
+{
+    if (!is_array($commands)) {
+        $errors[] = $package['id'] . ': "commands" must be an array';
+        return;
+    }
+    $allowedTypes = array('', 'label', 'switch', 'button', 'custom', 'object', 'sliderbox', 'selectbox',
+        'radiobox', 'timebox', 'datebox', 'plusminus', 'textbox', 'color', 'url', 'urlblank', 'window', 'command');
+    foreach ($commands as $entity) {
+        if (!is_array($entity)) {
+            $errors[] = $package['id'] . ': command must be an array';
+            continue;
+        }
+        $title = isset($entity['title']) ? $entity['title'] : '';
+        if ($title == '') {
+            $errors[] = $package['id'] . ': command without a title';
+        } else {
+            $key = isset($entity['key']) ? $entity['key'] : $title;
+            if (isset($commandTitles[$key])) {
+                $errors[] = $package['id'] . ': duplicate command key/title ' . $key;
+            }
+            $commandTitles[$key] = 1;
+        }
+        $type = isset($entity['type']) ? $entity['type'] : '';
+        if (!in_array($type, $allowedTypes, true)) {
+            $errors[] = $package['id'] . ': command ' . $title . ' has unknown type ' . $type;
+        }
+        if (isset($entity['code']) && is_string($entity['code']) && trim($entity['code']) != '') {
+            validate_lint($entity['code'], $package['id'] . ': command ' . $title . ' code', $errors);
+        }
+        if (isset($entity['children']) && is_array($entity['children'])) {
+            validate_command_list($package, $entity['children'], isset($entity['key']) ? $entity['key'] : '', $errors, $warnings, $commandTitles);
+        }
+    }
+}
+
+function validate_extended_entities($package, $root, &$errors, &$warnings, &$objectTitles, &$objectClasses, &$objectPackages,
+                                    &$locationTitles, &$deviceTitles, &$patternTitles, &$planTitles, &$commandTitles, &$assetTargets)
+{
+    global $deviceTypeClasses;
+
+    if (isset($package['assets']) && is_array($package['assets'])) {
+        foreach ($package['assets'] as $entity) {
+            $source = isset($entity['source']) ? $entity['source'] : '';
+            $target = isset($entity['target']) ? $entity['target'] : '';
+            if ($source == '' || $target == '') {
+                $errors[] = $package['id'] . ': asset needs source and target';
+                continue;
+            }
+            if (strpos($source, '..') !== false) {
+                $errors[] = $package['id'] . ': asset source contains ..';
+            }
+            $sourceFile = $root . '/modules/starter_kit/' . $source;
+            if (!is_file($sourceFile)) {
+                $errors[] = $package['id'] . ': asset source not found ' . $source;
+            }
+            $allowed = array('cms/scenes/backgrounds/', 'cms/plans/', 'cms/texts/', 'cms/layouts/');
+            $ok = false;
+            foreach ($allowed as $prefix) {
+                if (strpos($target, $prefix) === 0) {
+                    $ok = true;
+                    break;
+                }
+            }
+            if (!$ok || strpos($target, '..') !== false) {
+                $errors[] = $package['id'] . ': invalid asset target ' . $target;
+            }
+            if (isset($assetTargets[$target])) {
+                $errors[] = $package['id'] . ': duplicate asset target ' . $target;
+            }
+            $assetTargets[$target] = 1;
+        }
+    }
+
+    if (isset($package['locations']) && is_array($package['locations'])) {
+        foreach ($package['locations'] as $entity) {
+            $title = isset($entity['title']) ? $entity['title'] : '';
+            if ($title == '') {
+                $errors[] = $package['id'] . ': location without a title';
+                continue;
+            }
+            if (isset($locationTitles[$title])) {
+                $errors[] = $package['id'] . ': duplicate location title ' . $title;
+            }
+            $locationTitles[$title] = 1;
+            $object = isset($entity['object']) ? $entity['object'] : '';
+            if ($object == '') {
+                $warnings[] = $package['id'] . ': location ' . $title . ' has no explicit object title';
+            } else {
+                if (isset($objectTitles[$object])) {
+                    $errors[] = $package['id'] . ': duplicate object title ' . $object;
+                }
+                $objectTitles[$object] = 1;
+                $objectClasses[$object] = 'Rooms';
+                $objectPackages[$object] = $package['id'];
+            }
+            if (isset($entity['properties']) && !is_array($entity['properties'])) {
+                $errors[] = $package['id'] . ': location ' . $title . ' properties must be an array';
+            }
+        }
+    }
+
+    if (isset($package['devices']) && is_array($package['devices'])) {
+        foreach ($package['devices'] as $entity) {
+            $title = isset($entity['title']) ? $entity['title'] : '';
+            $type = isset($entity['type']) ? $entity['type'] : '';
+            $object = isset($entity['object']) ? $entity['object'] : '';
+            if ($title == '' || $object == '') {
+                $errors[] = $package['id'] . ': device needs title and object';
+                continue;
+            }
+            if (isset($deviceTitles[$title])) {
+                $errors[] = $package['id'] . ': duplicate device title ' . $title;
+            }
+            $deviceTitles[$title] = 1;
+            if (!isset($deviceTypeClasses[$type])) {
+                $errors[] = $package['id'] . ': device ' . $title . ' has unknown type ' . $type;
+            }
+            if (isset($objectTitles[$object])) {
+                $errors[] = $package['id'] . ': duplicate object title ' . $object;
+            }
+            $objectTitles[$object] = 1;
+            if (isset($deviceTypeClasses[$type])) {
+                $objectClasses[$object] = $deviceTypeClasses[$type];
+            }
+            $objectPackages[$object] = $package['id'];
+            if (isset($entity['properties']) && !is_array($entity['properties'])) {
+                $errors[] = $package['id'] . ': device ' . $title . ' properties must be an array';
+            }
+        }
+    }
+
+    if (isset($package['patterns']) && is_array($package['patterns'])) {
+        foreach ($package['patterns'] as $entity) {
+            $title = isset($entity['title']) ? $entity['title'] : '';
+            if ($title == '') {
+                $errors[] = $package['id'] . ': pattern without a title';
+                continue;
+            }
+            if (isset($patternTitles[$title])) {
+                $errors[] = $package['id'] . ': duplicate pattern title ' . $title;
+            }
+            $patternTitles[$title] = 1;
+            $type = isset($entity['pattern_type']) ? (int)$entity['pattern_type'] : 0;
+            if ($type == 0 && (!isset($entity['pattern']) || trim($entity['pattern']) == '') && (!isset($entity['script']) || trim($entity['script']) == '')) {
+                $warnings[] = $package['id'] . ': pattern ' . $title . ' has neither pattern nor script';
+            }
+            if (isset($entity['script']) && is_string($entity['script']) && trim($entity['script']) != '') {
+                validate_lint($entity['script'], $package['id'] . ': pattern ' . $title . ' script', $errors);
+            }
+            if (isset($entity['script_exit']) && is_string($entity['script_exit']) && trim($entity['script_exit']) != '') {
+                validate_lint($entity['script_exit'], $package['id'] . ': pattern ' . $title . ' script_exit', $errors);
+            }
+            if ($type == 1 && (empty($entity['linked_object']) || empty($entity['linked_property']))) {
+                $errors[] = $package['id'] . ': conditional pattern ' . $title . ' needs linked_object and linked_property';
+            }
+        }
+    }
+
+    if (isset($package['plans']) && is_array($package['plans'])) {
+        foreach ($package['plans'] as $entity) {
+            $title = isset($entity['title']) ? $entity['title'] : '';
+            if ($title == '') {
+                $errors[] = $package['id'] . ': plan without a title';
+                continue;
+            }
+            if (isset($planTitles[$title])) {
+                $errors[] = $package['id'] . ': duplicate plan title ' . $title;
+            }
+            $planTitles[$title] = 1;
+            $source = isset($entity['image_source']) ? $entity['image_source'] : '';
+            if ($source == '' || !is_file($root . '/modules/starter_kit/' . $source)) {
+                $errors[] = $package['id'] . ': plan ' . $title . ' image source not found';
+            }
+            if (!isset($entity['states']) || !is_array($entity['states'])) {
+                $warnings[] = $package['id'] . ': plan ' . $title . ' has no states';
+            } else {
+                foreach ($entity['states'] as $state) {
+                    if (empty($state['title']) || empty($state['item'])) {
+                        $errors[] = $package['id'] . ': plan ' . $title . ' state needs title and item';
+                    }
+                }
+            }
+        }
+    }
+
+    if (isset($package['commands'])) {
+        validate_command_list($package, $package['commands'], '', $errors, $warnings, $commandTitles);
     }
 }
 
@@ -403,9 +628,29 @@ foreach ($files as $file) {
     }
 
     $tokens = array();
-    foreach (array('classes', 'objects', 'scripts', 'scenes', 'layouts', 'text_files') as $type) {
+    foreach (array('classes', 'objects', 'scripts', 'scenes', 'layouts', 'text_files', 'assets', 'locations', 'devices', 'patterns', 'plans', 'commands') as $type) {
         if (isset($package[$type]) && is_array($package[$type])) {
             validate_collect_tokens($package[$type], $tokens);
+        }
+    }
+    if (isset($package['assets']) && is_array($package['assets'])) {
+        foreach ($package['assets'] as $asset) {
+            if (!empty($asset['resolve_tokens']) && !empty($asset['source'])) {
+                $asset_file = $root . '/modules/starter_kit/' . $asset['source'];
+                if (is_file($asset_file)) {
+                    validate_collect_tokens(file_get_contents($asset_file), $tokens);
+                }
+            }
+        }
+    }
+    if (isset($package['plans']) && is_array($package['plans'])) {
+        foreach ($package['plans'] as $plan) {
+            if (!empty($plan['image_source'])) {
+                $plan_file = $root . '/modules/starter_kit/' . $plan['image_source'];
+                if (is_file($plan_file)) {
+                    validate_collect_tokens(file_get_contents($plan_file), $tokens);
+                }
+            }
         }
     }
     foreach (array_keys($tokens) as $token) {
@@ -419,6 +664,8 @@ foreach ($files as $file) {
         }
     }
 
+    validate_extended_entities($package, $root, $errors, $warnings, $objectTitles, $objectClasses, $objectPackages,
+        $locationTitles, $deviceTitles, $patternTitles, $planTitles, $commandTitles, $assetTargets);
     foreach (array('classes', 'objects', 'scripts', 'scenes', 'layouts', 'text_files') as $type) {
         validate_entities($package, $type, $errors, $warnings, $classTitles, $objectTitles, $scriptTitles,
             $classParents, $classMethods, $objectClasses, $objectPackages, $sceneActions, $sceneTitles,
@@ -616,7 +863,9 @@ if (count($errors)) {
     exit(1);
 }
 echo 'OK: ' . count($packageIds) . ' package(s), ' . count($classTitles) . ' class(es), ' .
-    count($objectTitles) . ' object(s), ' . count($scriptTitles) . ' script(s), ' .
-    count($sceneTitles) . ' scene(s), ' . count($layoutTitles) . ' layout(s), ' .
-    count($textFileNames) . ' text file(s); ' .
+    count($objectTitles) . ' object(s), ' . count($deviceTitles) . ' device(s), ' .
+    count($locationTitles) . ' location(s), ' . count($scriptTitles) . ' script(s), ' .
+    count($sceneTitles) . ' scene(s), ' . count($planTitles) . ' plan(s), ' .
+    count($patternTitles) . ' pattern(s), ' . count($commandTitles) . ' command(s), ' .
+    count($layoutTitles) . ' layout(s), ' . count($textFileNames) . ' text file(s); ' .
     count($warnings) . ' warning(s)' . PHP_EOL;

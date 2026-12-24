@@ -2,7 +2,7 @@
 
 All notable changes to MajorDoMo Starter Kit.
 
-## 0.1.2 — in development (2026-12-23)
+## 0.1.2 — in development (2026-12-24)
 
 Current development version. Not released yet: the version grows while the
 example set is being polished.
@@ -23,6 +23,24 @@ example set is being polished.
 - External reference check before uninstalling objects and scripts: references
   from scenes, layouts, scripts and methods keep the entity and are reported.
 - Module-local descriptions for the `clock_chime` and `sun_times` packages.
+- Packages UI no longer shows version numbers (internal versions still drive
+  additive updates).
+- Module title is stored translated in `project_modules` (no raw
+  `<#LANG_...>` placeholder in the admin menu or page header).
+- **Devices and rooms**: real `locations` (Rooms class) and simple devices of
+  every `devices` module type with configured properties and working class
+  methods; each device is linked to a room.
+- **Scenes**: seven visual scenes on an SVG floor plan (home control + six
+  scenario scenes) with switches, informers, motion warning, modes, buttons and
+  live values.
+- **Apartment plan**: interactive SVG plan with live states, clickable devices
+  and dynamic values.
+- **Behaviour templates**: message and conditional patterns with action code.
+- **Control menu**: configured commands on the main page (status card, lamp
+  switch, brightness slider, relay switch, thermostat target, scene buttons,
+  mode switches, help actions).
+- Installer support for assets, locations, devices, patterns, plans, commands
+  and multi-state scene elements; safe uninstall and update for all of them.
 
 ### Bug fixes
 
@@ -45,14 +63,17 @@ example set is being polished.
 
 | Package | Version | Contents |
 |---|---|---|
-| `basic_entities` | 1 | `SK_Device` → lamp / sensor / button / thermostat, `SK_Room`, demo objects, class templates, `SK_EntitiesDemo` |
+| `basic_entities` | 3 | 34 simple devices of all types + 5 Locations/Rooms, `SK_EntitiesDemo` |
 | `clock_chime` | 1 | `SK_Clock`, quiet hours, chime counter, `onNewMinute/Hour/Day` |
 | `sun_times` | 1 | `SK_Sun`, offline sunrise/sunset/twilight, `SK_SunTimes` |
-| `modes` | 1 | `OperationalModes` Debug / Guests / Vacation, `StarterModes`, toggle scripts |
-| `scenes` | 2 | Six scenes: morning, night, away, home, movie, guests |
-| `scripts` | 2 | Welcome, health check, presence simulation, schedule, report |
-| `hints` | 1 | Beginner guide text file, `StarterHints`, `SK_ShowHints` |
-| `panel` | 2 | Frontend tab with live device, room, mode, scene, script and hint cards |
+| `modes` | 2 | `OperationalModes` Debug / Guests / Vacation, `StarterModes`, toggle scripts |
+| `scenes` | 3 | Home control scene + six scenario scenes on SVG floor plan |
+| `scripts` | 3 | Welcome, health check, presence simulation, schedule, report |
+| `hints` | 2 | Beginner guide text file, `StarterHints`, `SK_ShowHints` |
+| `panel` | 3 | First frontend tab with live room, light, climate, sensors, scenes, modes, scripts and hints |
+| `plans` | 1 | Interactive SVG apartment plan with live states |
+| `patterns` | 1 | Message and conditional behaviour templates |
+| `menu` | 1 | Control menu on the main page |
 
 ### Scenes 2
 

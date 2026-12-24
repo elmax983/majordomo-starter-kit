@@ -16,7 +16,7 @@
 
 return array(
     'id' => 'modes',
-    'version' => 1,
+    'version' => 2,
     'requires' => array('basic_entities'),
     'title_key' => 'STARTER_KIT_PKG_MODES_TITLE',
     'description_key' => 'STARTER_KIT_PKG_MODES_DESC',
@@ -158,8 +158,9 @@ $this->setProperty('updated', time());
 $this->setProperty('updatedTime', date('H:i'));
 if ((int)$this->getProperty('active')) {
     callMethod('StarterLamp.turnOff');
-    sg('StarterThermostat.mode', 'heat');
-    sg('StarterThermostat.targetTemp', 21);
+    callMethod('StarterThermostat.enable');
+    callMethod('StarterThermostat.turnOn');
+    callMethod('StarterThermostat.setTargetTemperature', array('value' => 21));
     DebMes('StarterKit guest mode enabled', 'starter_kit');
 }
 callMethod('StarterModes.sync');
@@ -181,7 +182,8 @@ $this->setProperty('updated', time());
 $this->setProperty('updatedTime', date('H:i'));
 if ((int)$this->getProperty('active')) {
     callMethod('StarterLamp.turnOff');
-    sg('StarterThermostat.mode', 'off');
+    callMethod('StarterRelay.turnOff');
+    callMethod('StarterThermostat.disable');
     DebMes('StarterKit vacation mode enabled', 'starter_kit');
 }
 callMethod('StarterModes.sync');

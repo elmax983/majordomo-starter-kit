@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <style>
+    .wall { stroke:#3f4a5a; stroke-width:6; stroke-linejoin:round; }
+    .room { fill:#f7fafc; }
+    .room-alt { fill:#eef3f8; }
+    .furniture { fill:#d9e2ec; stroke:#8fa3b8; stroke-width:2; }
+    .room-label { font:600 18px sans-serif; fill:#2d3748; }
+    .room-sub { font:14px sans-serif; fill:#4a5568; }
+    .device-label { font:600 13px sans-serif; fill:#2d3748; }
+    #lamp_living { fill:#cbd5e0; stroke:#718096; stroke-width:2; }
+    #lamp_living.plan-lamp-on { fill:#ffd54f; stroke:#d69e2e; }
+    #lamp_living.plan-lamp-off { fill:#cbd5e0; stroke:#718096; }
+    #thermostat_living { fill:#cbd5e0; stroke:#718096; stroke-width:2; }
+    #thermostat_living.plan-heat-on { fill:#f56565; stroke:#c53030; }
+    #thermostat_living.plan-heat-off { fill:#a0aec0; stroke:#718096; }
+    #motion_living { fill:#e2e8f0; stroke:#718096; stroke-width:2; }
+    #motion_living.plan-motion-on { fill:#f6ad55; stroke:#c05621; }
+    #door_hall { fill:#a0aec0; stroke:#718096; stroke-width:2; }
+    #door_hall.plan-open { fill:#f6ad55; stroke:#c05621; }
+    #door_hall.plan-closed { fill:#a0aec0; stroke:#718096; }
+    #window_living { fill:#a0aec0; stroke:#718096; stroke-width:2; }
+    #window_living.plan-open { fill:#f6ad55; stroke:#c05621; }
+    #window_living.plan-closed { fill:#a0aec0; stroke:#718096; }
+    #smoke_kitchen { fill:#e2e8f0; stroke:#718096; stroke-width:2; }
+    #smoke_kitchen.plan-alarm { fill:#f56565; stroke:#c53030; }
+    #leak_kitchen { fill:#e2e8f0; stroke:#718096; stroke-width:2; }
+    #leak_kitchen.plan-alarm { fill:#f56565; stroke:#c53030; }
+    #temp_living, #hum_living, #temp_bedroom { font:600 15px sans-serif; fill:#2b6cb0; }
+  </style>
+
+  <!-- outer walls -->
+  <rect x="40" y="40" width="720" height="520" rx="6" class="wall" fill="none"/>
+
+  <!-- rooms -->
+  <rect id="room_bathroom" x="43" y="43" width="177" height="177" class="room-alt"/>
+  <rect id="room_bedroom" x="223" y="43" width="257" height="237" class="room"/>
+  <rect id="room_living" x="483" y="43" width="274" height="357" class="room-alt"/>
+  <rect id="room_kitchen" x="43" y="223" width="177" height="334" class="room"/>
+  <rect id="room_hall" x="223" y="283" width="257" height="274" class="room-alt"/>
+
+  <!-- inner walls -->
+  <line x1="220" y1="40" x2="220" y2="220" class="wall"/>
+  <line x1="220" y1="280" x2="220" y2="560" class="wall"/>
+  <line x1="480" y1="40" x2="480" y2="400" class="wall"/>
+  <line x1="40" y1="220" x2="220" y2="220" class="wall"/>
+  <line x1="40" y1="280" x2="40" y2="560" class="wall"/>
+  <line x1="220" y1="280" x2="480" y2="280" class="wall"/>
+  <line x1="480" y1="400" x2="760" y2="400" class="wall"/>
+
+  <!-- doors -->
+  <line x1="300" y1="280" x2="360" y2="280" class="wall" stroke="#ffffff" stroke-width="10"/>
+  <line x1="220" y1="160" x2="220" y2="210" class="wall" stroke="#ffffff" stroke-width="10"/>
+  <line x1="480" y1="300" x2="480" y2="350" class="wall" stroke="#ffffff" stroke-width="10"/>
+  <rect id="door_hall" x="380" y="548" width="70" height="16" rx="3" class="plan-closed"/>
+  <text x="468" y="586" class="device-label">Входная дверь</text>
+
+  <!-- windows -->
+  <rect id="window_living" x="750" y="180" width="18" height="90" rx="3" class="plan-closed"/>
+  <line x1="760" y1="180" x2="760" y2="270" class="wall" stroke="#ffffff" stroke-width="4"/>
+
+  <!-- furniture -->
+  <rect x="250" y="100" width="200" height="120" rx="6" class="furniture"/>
+  <text x="350" y="166" text-anchor="middle" class="room-sub">Кровать</text>
+  <rect x="520" y="110" width="130" height="55" rx="6" class="furniture"/>
+  <text x="585" y="143" text-anchor="middle" class="room-sub">Диван</text>
+  <rect x="675" y="120" width="60" height="100" rx="6" class="furniture"/>
+  <text x="705" y="176" text-anchor="middle" class="room-sub">Шкаф</text>
+  <rect x="60" y="300" width="140" height="55" rx="6" class="furniture"/>
+  <text x="130" y="333" text-anchor="middle" class="room-sub">Кухня</text>
+  <rect x="70" y="410" width="100" height="55" rx="6" class="furniture"/>
+  <text x="120" y="443" text-anchor="middle" class="room-sub">Стол</text>
+  <rect x="260" y="340" width="100" height="70" rx="6" class="furniture"/>
+  <text x="310" y="380" text-anchor="middle" class="room-sub">Прихожая</text>
+  <rect x="70" y="85" width="110" height="70" rx="6" class="furniture"/>
+  <text x="125" y="125" text-anchor="middle" class="room-sub">Ванная</text>
+
+  <!-- room labels -->
+  <text x="130" y="70" text-anchor="middle" class="room-label">{{ROOM_BATHROOM}}</text>
+  <text x="350" y="70" text-anchor="middle" class="room-label">{{ROOM_BEDROOM}}</text>
+  <text x="620" y="70" text-anchor="middle" class="room-label">{{ROOM_LIVING}}</text>
+  <text x="130" y="255" text-anchor="middle" class="room-label">{{ROOM_KITCHEN}}</text>
+  <text x="350" y="320" text-anchor="middle" class="room-label">{{ROOM_HALL}}</text>
+
+  <!-- devices on plan -->
+  <line x1="620" y1="70" x2="620" y2="112" stroke="#718096" stroke-width="3"/>
+  <circle id="lamp_living" cx="620" cy="126" r="18" class="plan-lamp-off"/>
+  <text x="620" y="168" text-anchor="middle" class="device-label">Свет</text>
+
+  <rect id="thermostat_living" x="520" y="290" width="60" height="36" rx="6" class="plan-heat-off"/>
+  <text x="550" y="314" text-anchor="middle" class="device-label">T</text>
+  <text x="550" y="346" text-anchor="middle" class="device-label">Термостат</text>
+
+  <circle id="motion_living" cx="610" cy="220" r="16" class="plan-motion-off"/>
+  <text x="610" y="252" text-anchor="middle" class="device-label">Движение</text>
+
+  <circle id="smoke_kitchen" cx="185" cy="260" r="12" class="plan-alarm-off"/>
+  <circle id="leak_kitchen" cx="185" cy="510" r="12" class="plan-alarm-off"/>
+
+  <!-- dynamic values -->
+  <text id="temp_living" x="620" y="420" text-anchor="middle">%StarterLivingRoom.Temperature% °C</text>
+  <text id="hum_living" x="620" y="445" text-anchor="middle">%StarterLivingRoom.Humidity% %</text>
+  <text id="temp_bedroom" x="350" y="270" text-anchor="middle">%StarterBedroom.Temperature% °C</text>
+  <text x="620" y="474" text-anchor="middle" class="room-sub">Гостиная: климат</text>
+</svg>

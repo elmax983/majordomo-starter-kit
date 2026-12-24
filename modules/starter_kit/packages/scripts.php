@@ -17,7 +17,7 @@
 
 return array(
     'id' => 'scripts',
-    'version' => 2,
+    'version' => 3,
     'requires' => array('basic_entities', 'modes'),
     'title_key' => 'STARTER_KIT_PKG_SCRIPTS_TITLE',
     'description_key' => 'STARTER_KIT_PKG_SCRIPTS_DESC',
@@ -49,7 +49,22 @@ return array(
         'REPORT_SENSOR' => 'STARTER_KIT_TEXT_REPORT_SENSOR',
         'REPORT_THERMOSTAT' => 'STARTER_KIT_TEXT_REPORT_THERMOSTAT',
         'REPORT_ROOM' => 'STARTER_KIT_TEXT_REPORT_ROOM',
-        'REPORT_MODES' => 'STARTER_KIT_TEXT_REPORT_MODES'
+        'REPORT_MODES' => 'STARTER_KIT_TEXT_REPORT_MODES',
+        'ACTION_PRESENCE_ENABLED' => 'STARTER_KIT_TEXT_ACTION_PRESENCE_ENABLED',
+        'ACTION_PRESENCE_DISABLED' => 'STARTER_KIT_TEXT_ACTION_PRESENCE_DISABLED',
+        'ACTION_PRESENCE_ON' => 'STARTER_KIT_TEXT_ACTION_PRESENCE_ON',
+        'ACTION_PRESENCE_OFF' => 'STARTER_KIT_TEXT_ACTION_PRESENCE_OFF',
+        'ACTION_SCHEDULE' => 'STARTER_KIT_TEXT_ACTION_SCHEDULE',
+        'ACTION_WELCOME' => 'STARTER_KIT_TEXT_ACTION_WELCOME',
+        'ACTION_CONNECTION' => 'STARTER_KIT_TEXT_ACTION_CONNECTION',
+        'ACTION_REPORT_OK' => 'STARTER_KIT_TEXT_ACTION_REPORT_OK',
+        'ACTION_REPORT_ERROR' => 'STARTER_KIT_TEXT_ACTION_REPORT_ERROR',
+        'STATUS_OK' => 'STARTER_KIT_TEXT_STATUS_OK',
+        'STATUS_WARNING' => 'STARTER_KIT_TEXT_STATUS_WARNING',
+        'STATUS_ERROR' => 'STARTER_KIT_TEXT_STATUS_ERROR',
+        'DETAIL_DATABASE' => 'STARTER_KIT_TEXT_DETAIL_DATABASE',
+        'DETAIL_CYCLE' => 'STARTER_KIT_TEXT_DETAIL_CYCLE',
+        'DETAIL_CONFIG' => 'STARTER_KIT_TEXT_DETAIL_CONFIG'
     ),
     'classes' => array(
         array(
@@ -91,13 +106,13 @@ CODE
                 'enable' => <<<'CODE'
 // Used by the SK_PresenceOn script.
 $this->setProperty('enabled', 1);
-sg('StarterScripts.lastAction', 'presence: enabled');
+sg('StarterScripts.lastAction', '{{ACTION_PRESENCE_ENABLED}}');
 CODE
                 ,
                 'disable' => <<<'CODE'
 // Used by the SK_PresenceOff script.
 $this->setProperty('enabled', 0);
-sg('StarterScripts.lastAction', 'presence: disabled');
+sg('StarterScripts.lastAction', '{{ACTION_PRESENCE_DISABLED}}');
 CODE
                 ,
                 'simulate' => <<<'CODE'
@@ -120,16 +135,16 @@ if (mt_rand(1, 100) > $chance) {
     return;
 }
 
-$lampOn = (int)gg('StarterLamp.state');
+$lampOn = (int)gg('StarterLamp.status');
 if ($lampOn) {
     callMethod('StarterLamp.turnOff');
 } else {
-    callMethod('StarterLamp.setBrightness', array('level' => mt_rand(20, 90)));
+    callMethod('StarterLamp.setLevel', array('value' => mt_rand(20, 90)));
 }
 
 $this->setProperty('lastToggle', date('Y-m-d H:i:s'));
 $this->setProperty('togglesToday', (int)$this->getProperty('togglesToday') + 1);
-sg('StarterScripts.lastAction', 'presence: lamp ' . ($lampOn ? 'off' : 'on') . ' at ' . date('H:i'));
+sg('StarterScripts.lastAction', ($lampOn ? '{{ACTION_PRESENCE_OFF}}' : '{{ACTION_PRESENCE_ON}}') . ' ' . date('H:i'));
 CODE
                 ,
                 'inWindow' => <<<'CODE'
@@ -182,7 +197,7 @@ $slot = isset($params['slot']) ? $params['slot'] : '';
 
 if ($slot == 'morning') {
     // Wake-up: warm light for the first part of the day.
-    callMethod('StarterLamp.setBrightness', array('level' => (int)$this->getProperty('morningLevel')));
+    callMethod('StarterLamp.setLevel', array('value' => (int)$this->getProperty('morningLevel')));
 } elseif ($slot == 'evening') {
     // Evening: lights off.
     callMethod('StarterLamp.turnOff');
@@ -191,8 +206,7 @@ if ($slot == 'morning') {
 }
 
 $this->setProperty('lastSlot', $slot . ' ' . date('Y-m-d H:i:s'));
-sg('StarterScripts.lastAction', 'schedule: ' . $slot . ' at ' . date('H:i'));
-callMethod('StarterRoom.refresh');
+sg('StarterScripts.lastAction', '{{ACTION_SCHEDULE}} ' . $slot . ' ' . date('H:i'));
 CODE
             )
         )
@@ -252,7 +266,7 @@ if ($hour < 5) {
 }
 
 sg('StarterScripts.greeting', $greeting);
-sg('StarterScripts.lastAction', 'welcome: ' . $greeting);
+sg('StarterScripts.lastAction', '{{ACTION_WELCOME}} ' . $greeting);
 
 if ((int)gg('StarterScripts.sayEnabled')) {
     say($greeting);
@@ -270,16 +284,19 @@ CODE
 
 $status = 'ok';
 $details = array();
+$statusOk = '{{STATUS_OK}}';
+$statusWarning = '{{STATUS_WARNING}}';
+$statusError = '{{STATUS_ERROR}}';
 
 try {
     $row = SQLSelectOne('SELECT NOW() AS DB_TIME');
     if (empty($row['DB_TIME'])) {
         $status = 'error';
-        $details[] = 'database';
+        $details[] = '{{DETAIL_DATABASE}}';
     }
 } catch (Throwable $e) {
     $status = 'error';
-    $details[] = 'database';
+    $details[] = '{{DETAIL_DATABASE}}';
 }
 
 $lastMain = (int)gg('ThisComputer.cycle_mainRun');
@@ -287,18 +304,19 @@ if (!$lastMain || (time() - $lastMain) > 5 * 60) {
     if ($status == 'ok') {
         $status = 'warning';
     }
-    $details[] = 'cycle_main';
+    $details[] = '{{DETAIL_CYCLE}}';
 }
 
 if (!file_exists(ROOT . 'config.php')) {
     $status = 'error';
-    $details[] = 'config';
+    $details[] = '{{DETAIL_CONFIG}}';
 }
 
-sg('StarterScripts.connectionStatus', $status);
+$statusText = ($status == 'ok') ? $statusOk : (($status == 'warning') ? $statusWarning : $statusError);
+sg('StarterScripts.connectionStatus', $statusText);
 sg('StarterScripts.connectionDetails', count($details) ? implode(', ', $details) : '{{ALL_OK}}');
 sg('StarterScripts.checkedAt', date('Y-m-d H:i:s'));
-sg('StarterScripts.lastAction', 'connection: ' . $status);
+sg('StarterScripts.lastAction', '{{ACTION_CONNECTION}} ' . $statusText);
 DebMes('StarterKit connection check: ' . $status . ' ' . implode(', ', $details), 'starter_kit');
 CODE
         ),
@@ -346,11 +364,12 @@ CODE
 $lines = array();
 $lines[] = '{{REPORT_TITLE}}';
 $lines[] = date('Y-m-d H:i:s');
-$lines[] = '{{REPORT_LAMP}}: ' . gg('StarterLamp.status');
-$lines[] = '{{REPORT_SENSOR}}: ' . gg('StarterSensor.status');
-$lines[] = '{{REPORT_THERMOSTAT}}: ' . gg('StarterThermostat.status') .
-    ' (' . gg('StarterThermostat.currentTemp') . ' -> ' . gg('StarterThermostat.targetTemp') . ')';
-$lines[] = '{{REPORT_ROOM}}: ' . gg('StarterRoom.summary');
+$lines[] = '{{REPORT_LAMP}}: ' . gg('StarterLamp.status') . ' (' . gg('StarterLamp.level') . '%)';
+$lines[] = '{{REPORT_SENSOR}}: ' . gg('StarterTempSensor.value') . ' C';
+$lines[] = '{{REPORT_THERMOSTAT}}: ' . gg('StarterThermostat.value') .
+    ' -> ' . gg('StarterThermostat.currentTargetValue');
+$lines[] = '{{REPORT_ROOM}}: ' . gg('StarterLivingRoom.Title') . ': ' .
+    gg('StarterLivingRoom.Temperature') . ' C, ' . gg('StarterLivingRoom.Humidity') . '%';
 $lines[] = '{{REPORT_MODES}}: ' . gg('StarterModes.summary');
 
 $dir = ROOT . 'cms/texts';
@@ -360,11 +379,11 @@ if (!is_dir($dir)) {
 $file = $dir . '/starter_kit_report.txt';
 $written = file_put_contents($file, implode("\n", $lines) . "\n");
 if ($written === false) {
-    sg('StarterScripts.lastAction', 'report: cannot write file');
+    sg('StarterScripts.lastAction', '{{ACTION_REPORT_ERROR}}');
     return;
 }
 @chmod($file, 0644);
-sg('StarterScripts.lastAction', 'report: written at ' . date('H:i'));
+sg('StarterScripts.lastAction', '{{ACTION_REPORT_OK}} ' . date('H:i'));
 DebMes('StarterKit report written: ' . $file, 'starter_kit');
 CODE
         )

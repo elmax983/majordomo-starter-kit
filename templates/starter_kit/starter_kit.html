@@ -1,6 +1,6 @@
 <div class="row">
     <div class="col-md-12">
-        <p class="text-muted"><#LANG_STARTER_KIT_INTRO#> <span class="label label-default">v[#MODULE_VERSION#]</span></p>
+        <p class="text-muted"><#LANG_STARTER_KIT_INTRO#></p>
 
         [#if MESSAGES#]
         <div style="margin-bottom:15px;">
@@ -27,9 +27,8 @@
                     <td><input type="checkbox" name="pkg[]" value="[#ID#]"></td>
                     <td>
                         <b>[#TITLE#]</b>
-                        <span class="small text-muted">v[#VERSION#]</span>
                         [#if UPDATE_AVAILABLE="1"#]
-                        <span class="label label-warning"><#LANG_STARTER_KIT_UPDATE_AVAILABLE#> [#INSTALLED_VERSION#] &rarr; [#VERSION#]</span>
+                        <span class="label label-warning"><#LANG_STARTER_KIT_UPDATE_AVAILABLE#></span>
                         [#endif#]
                         <div class="text-muted">[#DESCRIPTION#]</div>
                         [#if SHOW_HINT#]

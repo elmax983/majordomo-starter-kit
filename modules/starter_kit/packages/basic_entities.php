@@ -1,410 +1,719 @@
 <?php
 /**
- * Starter Kit package: basic entities.
+ * Starter Kit package: simple devices and rooms.
  *
- * Demonstrates the everyday building blocks of MajorDoMo:
- * - a class hierarchy: SK_Device -> SK_Lamp / SK_Sensor / SK_Button / SK_Thermostat;
- * - class properties, including property onchange hooks;
- * - class methods, including methods with parameters;
- * - an object that collects the status of other objects.
- *
- * Everything is virtual: no hardware, no MQTT, no external services.
- * Classes are listed parent-first: the installer creates them in this order.
+ * Creates real locations (Rooms class) and simple devices of every type
+ * available in MajorDoMo's devices module, with properties configured and
+ * linked to rooms.
  */
 
 return array(
     'id' => 'basic_entities',
-    'version' => 1,
+    'version' => 3,
     'title_key' => 'STARTER_KIT_PKG_BASIC_TITLE',
     'description_key' => 'STARTER_KIT_PKG_BASIC_DESC',
     'hints' => array(
         'shows' => 'STARTER_KIT_HINT_BASIC_SHOWS',
-        'adapt' => 'STARTER_KIT_HINT_BASIC_ADAPT'
+        'adapt' => 'STARTER_KIT_HINT_BASIC_ADAPT',
     ),
     'texts' => array(
-        'ON' => 'STARTER_KIT_TEXT_ON',
-        'OFF' => 'STARTER_KIT_TEXT_OFF',
-        'DEVICE_DESC' => 'STARTER_KIT_TEXT_DEVICE_DESC',
-        'LAMP_DESC' => 'STARTER_KIT_TEXT_LAMP_DESC',
-        'SENSOR_DESC' => 'STARTER_KIT_TEXT_SENSOR_DESC',
-        'BUTTON_DESC' => 'STARTER_KIT_TEXT_BUTTON_DESC',
-        'THERMOSTAT_DESC' => 'STARTER_KIT_TEXT_THERMOSTAT_DESC',
-        'ROOM_DESC' => 'STARTER_KIT_TEXT_ROOM_DESC',
-        'LAMP_OBJ_DESC' => 'STARTER_KIT_TEXT_LAMP_OBJ_DESC',
-        'SENSOR_OBJ_DESC' => 'STARTER_KIT_TEXT_SENSOR_OBJ_DESC',
-        'BUTTON_OBJ_DESC' => 'STARTER_KIT_TEXT_BUTTON_OBJ_DESC',
-        'THERMOSTAT_OBJ_DESC' => 'STARTER_KIT_TEXT_THERMOSTAT_OBJ_DESC',
-        'ROOM_OBJ_DESC' => 'STARTER_KIT_TEXT_ROOM_OBJ_DESC',
-        'ROOM_NAME' => 'STARTER_KIT_TEXT_ROOM_NAME',
-        'PRESS_COUNT' => 'STARTER_KIT_TEXT_PRESS_COUNT',
-        'INVALID_VALUE' => 'STARTER_KIT_TEXT_INVALID_VALUE',
-        'NO_STATUS' => 'STARTER_KIT_TEXT_NO_STATUS',
-        'HEATING' => 'STARTER_KIT_TEXT_HEATING',
-        'COOLING' => 'STARTER_KIT_TEXT_COOLING',
-        'IDLE' => 'STARTER_KIT_TEXT_IDLE',
-        'DEMO_DESC' => 'STARTER_KIT_TEXT_DEMO_DESC'
+        'ROOM_LIVING' => 'STARTER_KIT_TEXT_ROOM_LIVING',
+        'ROOM_KITCHEN' => 'STARTER_KIT_TEXT_ROOM_KITCHEN',
+        'ROOM_BEDROOM' => 'STARTER_KIT_TEXT_ROOM_BEDROOM',
+        'ROOM_HALL' => 'STARTER_KIT_TEXT_ROOM_HALL',
+        'ROOM_BATHROOM' => 'STARTER_KIT_TEXT_ROOM_BATHROOM',
+        'DEV_LAMP' => 'STARTER_KIT_TEXT_DEV_LAMP',
+        'DEV_RELAY' => 'STARTER_KIT_TEXT_DEV_RELAY',
+        'DEV_RGB' => 'STARTER_KIT_TEXT_DEV_RGB',
+        'DEV_THERMOSTAT' => 'STARTER_KIT_TEXT_DEV_THERMOSTAT',
+        'DEV_AC' => 'STARTER_KIT_TEXT_DEV_AC',
+        'DEV_TV' => 'STARTER_KIT_TEXT_DEV_TV',
+        'DEV_MEDIA' => 'STARTER_KIT_TEXT_DEV_MEDIA',
+        'DEV_VACUUM' => 'STARTER_KIT_TEXT_DEV_VACUUM',
+        'DEV_GROUP' => 'STARTER_KIT_TEXT_DEV_GROUP',
+        'DEV_GROUP_STATE' => 'STARTER_KIT_TEXT_DEV_GROUP_STATE',
+        'DEV_OPENABLE' => 'STARTER_KIT_TEXT_DEV_OPENABLE',
+        'DEV_MOTION' => 'STARTER_KIT_TEXT_DEV_MOTION',
+        'DEV_DOOR' => 'STARTER_KIT_TEXT_DEV_DOOR',
+        'DEV_WINDOW' => 'STARTER_KIT_TEXT_DEV_WINDOW',
+        'DEV_LEAK' => 'STARTER_KIT_TEXT_DEV_LEAK',
+        'DEV_SMOKE' => 'STARTER_KIT_TEXT_DEV_SMOKE',
+        'DEV_COUNTER' => 'STARTER_KIT_TEXT_DEV_COUNTER',
+        'DEV_BUTTON' => 'STARTER_KIT_TEXT_DEV_BUTTON',
+        'DEV_SENSOR_GENERAL' => 'STARTER_KIT_TEXT_DEV_SENSOR_GENERAL',
+        'DEV_TEMP' => 'STARTER_KIT_TEXT_DEV_TEMP',
+        'DEV_HUM' => 'STARTER_KIT_TEXT_DEV_HUM',
+        'DEV_TEMPHUM' => 'STARTER_KIT_TEXT_DEV_TEMPHUM',
+        'DEV_MOISTURE' => 'STARTER_KIT_TEXT_DEV_MOISTURE',
+        'DEV_CO2' => 'STARTER_KIT_TEXT_DEV_CO2',
+        'DEV_RADIATION' => 'STARTER_KIT_TEXT_DEV_RADIATION',
+        'DEV_STATE' => 'STARTER_KIT_TEXT_DEV_STATE',
+        'DEV_PERCENT' => 'STARTER_KIT_TEXT_DEV_PERCENT',
+        'DEV_PRESSURE' => 'STARTER_KIT_TEXT_DEV_PRESSURE',
+        'DEV_POWER' => 'STARTER_KIT_TEXT_DEV_POWER',
+        'DEV_VOLTAGE' => 'STARTER_KIT_TEXT_DEV_VOLTAGE',
+        'DEV_CURRENT' => 'STARTER_KIT_TEXT_DEV_CURRENT',
+        'DEV_LIGHT' => 'STARTER_KIT_TEXT_DEV_LIGHT',
+        'DEV_CAMERA' => 'STARTER_KIT_TEXT_DEV_CAMERA',
+        'DEV_HTML' => 'STARTER_KIT_TEXT_DEV_HTML',
+        'DEV_HTML_DATA' => 'STARTER_KIT_TEXT_DEV_HTML_DATA',
+        'DEV_CAMERA_PREVIEW' => 'STARTER_KIT_TEXT_DEV_CAMERA_PREVIEW',
+        'DEMO_DESC' => 'STARTER_KIT_TEXT_DEMO_DESC',
     ),
-    'classes' => array(
+    'locations' => array(
         array(
-            'title' => 'SK_Device',
-            'description' => '{{DEVICE_DESC}}',
-            'template' => '<b>%.object_title%</b>: %.status%',
+            'title' => '{{ROOM_LIVING}}',
+            'priority' => 40,
+            'object' => 'StarterLivingRoom',
             'properties' => array(
-                'state' => array('onchange' => 'onStateChanged'),
-                'status' => array(),
-                'lastChanged' => array()
+                'Title' => '{{ROOM_LIVING}}',
+                'Temperature' => 22.4,
+                'Humidity' => 42,
+                'SomebodyHere' => 1,
+                'LatestActivity' => 0,
+                'LatestActivityTime' => '',
+                'IdleDelay' => 86400,
+                'turnedOffAutomatically' => 0,
+                'turnOffLightsOnIdle' => 0,
             ),
-            'methods' => array(
-                'turnOn' => <<<'CODE'
-// Switch the device on. The "state" property has an onchange hook,
-// so "status" and "lastChanged" are updated automatically.
-$this->setProperty('state', 1);
-CODE
-                ,
-                'turnOff' => <<<'CODE'
-// Switch the device off.
-$this->setProperty('state', 0);
-CODE
-                ,
-                'toggle' => <<<'CODE'
-// Flip the current state. Handy for buttons and simple automations.
-$state = (int)$this->getProperty('state');
-$this->setProperty('state', $state ? 0 : 1);
-CODE
-                ,
-                'onStateChanged' => <<<'CODE'
-// Property onchange handler. MajorDoMo passes $params with
-// PROPERTY, NEW_VALUE, OLD_VALUE and SOURCE.
-// On a real change only, remember the time.
-$oldValue = isset($params['OLD_VALUE']) ? (string)$params['OLD_VALUE'] : '';
-$newValue = isset($params['NEW_VALUE']) ? (string)$params['NEW_VALUE'] : (string)$this->getProperty('state');
-if ($oldValue !== $newValue) {
-    $this->setProperty('lastChanged', date('Y-m-d H:i:s'));
-}
-$this->setProperty('status', (int)$newValue ? '{{ON}}' : '{{OFF}}');
-CODE
-            )
         ),
         array(
-            'title' => 'SK_Lamp',
-            'parent' => 'SK_Device',
-            'description' => '{{LAMP_DESC}}',
-            'template' => '<b>%.object_title%</b>: %.status% (%.brightness% / 100)',
+            'title' => '{{ROOM_KITCHEN}}',
+            'priority' => 30,
+            'object' => 'StarterKitchen',
             'properties' => array(
-                'brightness' => array('onchange' => 'onBrightnessChanged')
+                'Title' => '{{ROOM_KITCHEN}}',
+                'Temperature' => 23.1,
+                'Humidity' => 48,
+                'SomebodyHere' => 0,
+                'LatestActivity' => 0,
+                'LatestActivityTime' => '',
+                'IdleDelay' => 300,
+                'turnedOffAutomatically' => 0,
+                'turnOffLightsOnIdle' => 0,
             ),
-            'methods' => array(
-                'setBrightness' => <<<'CODE'
-// Usage: callMethod('StarterLamp.setBrightness', array('level' => 60));
-// The level is clamped to 0..100. Zero switches the lamp off.
-$level = 0;
-if (is_array($params) && isset($params['level'])) {
-    $level = $params['level'];
-} elseif (is_array($params) && isset($params['value'])) {
-    $level = $params['value'];
-}
-$level = max(0, min(100, (float)$level));
-$this->setProperty('brightness', $level);
-$this->setProperty('state', $level > 0 ? 1 : 0);
-CODE
-                ,
-                'onStateChanged' => <<<'CODE'
-// Override of the base handler: a lamp shows both state and brightness.
-$oldValue = isset($params['OLD_VALUE']) ? (string)$params['OLD_VALUE'] : '';
-$newValue = isset($params['NEW_VALUE']) ? (string)$params['NEW_VALUE'] : (string)$this->getProperty('state');
-if ($oldValue !== $newValue) {
-    $this->setProperty('lastChanged', date('Y-m-d H:i:s'));
-}
-$this->callMethod('refreshStatus');
-CODE
-                ,
-                'onBrightnessChanged' => <<<'CODE'
-// Brightness changed: refresh the text and the change time.
-$this->setProperty('lastChanged', date('Y-m-d H:i:s'));
-$this->callMethod('refreshStatus');
-CODE
-                ,
-                'refreshStatus' => <<<'CODE'
-// Build a human readable status from the current values.
-// It is called by both onchange handlers, so the order of changes
-// does not matter.
-$state = (int)$this->getProperty('state');
-if (!$state) {
-    $this->setProperty('status', '{{OFF}}');
-    return;
-}
-$level = (int)round((float)$this->getProperty('brightness'));
-$this->setProperty('status', '{{ON}} ' . $level . '%');
-CODE
-            )
         ),
         array(
-            'title' => 'SK_Sensor',
-            'parent' => 'SK_Device',
-            'description' => '{{SENSOR_DESC}}',
-            'template' => '<b>%.object_title%</b>: %.status%',
+            'title' => '{{ROOM_BEDROOM}}',
+            'priority' => 20,
+            'object' => 'StarterBedroom',
             'properties' => array(
-                'value' => array('onchange' => 'onValueChanged'),
-                'unit' => array('onchange' => 'onValueChanged')
+                'Title' => '{{ROOM_BEDROOM}}',
+                'Temperature' => 20.3,
+                'Humidity' => 45,
+                'SomebodyHere' => 0,
+                'LatestActivity' => 0,
+                'LatestActivityTime' => '',
+                'IdleDelay' => 300,
+                'turnedOffAutomatically' => 0,
+                'turnOffLightsOnIdle' => 0,
             ),
-            'methods' => array(
-                'setValue' => <<<'CODE'
-// Usage: callMethod('StarterSensor.setValue', array('value' => 21.5));
-// Non-numeric input is rejected and reported in "status".
-$value = null;
-if (is_array($params) && isset($params['value'])) {
-    $value = $params['value'];
-} elseif (is_array($params) && isset($params['NEW_VALUE'])) {
-    $value = $params['NEW_VALUE'];
-}
-if ($value === null || $value === '') {
-    return;
-}
-if (!is_numeric($value)) {
-    $this->setProperty('status', '{{INVALID_VALUE}}');
-    return;
-}
-$this->setProperty('value', (float)$value);
-CODE
-                ,
-                'onValueChanged' => <<<'CODE'
-// The onchange hook builds "21.5 °C" from the value and the unit.
-$value = trim((string)$this->getProperty('value'));
-$unit = trim((string)$this->getProperty('unit'));
-$this->setProperty('status', trim($value . ' ' . $unit));
-$this->setProperty('lastChanged', date('Y-m-d H:i:s'));
-CODE
-            )
         ),
         array(
-            'title' => 'SK_Button',
-            'parent' => 'SK_Device',
-            'description' => '{{BUTTON_DESC}}',
-            'template' => '<b>%.object_title%</b>: %.status%',
+            'title' => '{{ROOM_HALL}}',
+            'priority' => 10,
+            'object' => 'StarterHall',
             'properties' => array(
-                'pressCount' => array(),
-                'lastPressed' => array()
+                'Title' => '{{ROOM_HALL}}',
+                'Temperature' => 19.2,
+                'Humidity' => 40,
+                'SomebodyHere' => 1,
+                'LatestActivity' => 0,
+                'LatestActivityTime' => '',
+                'IdleDelay' => 86400,
+                'turnedOffAutomatically' => 0,
+                'turnOffLightsOnIdle' => 0,
             ),
-            'methods' => array(
-                'press' => <<<'CODE'
-// A plain method with a counter: no onchange needed here.
-$count = (int)$this->getProperty('pressCount') + 1;
-$this->setProperty('pressCount', $count);
-$this->setProperty('lastPressed', date('Y-m-d H:i:s'));
-$this->setProperty('status', '{{PRESS_COUNT}}: ' . $count);
-CODE
-                ,
-                'reset' => <<<'CODE'
-// Reset the press counter.
-$this->setProperty('pressCount', 0);
-$this->setProperty('status', '{{PRESS_COUNT}}: 0');
-CODE
-            )
         ),
         array(
-            'title' => 'SK_Thermostat',
-            'parent' => 'SK_Device',
-            'description' => '{{THERMOSTAT_DESC}}',
-            'template' => '<b>%.object_title%</b>: %.status% (%.currentTemp% &rarr; %.targetTemp%)',
+            'title' => '{{ROOM_BATHROOM}}',
+            'priority' => 5,
+            'object' => 'StarterBathroom',
             'properties' => array(
-                'currentTemp' => array('onchange' => 'onValueChanged'),
-                'targetTemp' => array('onchange' => 'onSettingChanged'),
-                'mode' => array('onchange' => 'onSettingChanged'),
-                'hysteresis' => array()
+                'Title' => '{{ROOM_BATHROOM}}',
+                'Temperature' => 24.0,
+                'Humidity' => 60,
+                'SomebodyHere' => 0,
+                'LatestActivity' => 0,
+                'LatestActivityTime' => '',
+                'IdleDelay' => 300,
+                'turnedOffAutomatically' => 0,
+                'turnOffLightsOnIdle' => 0,
             ),
-            'methods' => array(
-                'tick' => <<<'CODE'
-// Simple hysteresis control loop.
-// Run it manually: callMethod('StarterThermostat.tick');
-// or from a scene, script or your own onNewMinute handler.
-$mode = strtolower(trim((string)$this->getProperty('mode')));
-$current = (float)$this->getProperty('currentTemp');
-$target = (float)$this->getProperty('targetTemp');
-$hysteresis = (float)$this->getProperty('hysteresis');
-if ($hysteresis <= 0) {
-    $hysteresis = 0.5;
-}
-
-$state = (int)$this->getProperty('state');
-if ($mode != 'heat' && $mode != 'cool') {
-    $state = 0; // off or unknown mode
-} elseif ($mode == 'heat') {
-    if ($current < $target - $hysteresis) {
-        $state = 1; // too cold: heating on
-    } elseif ($current > $target + $hysteresis) {
-        $state = 0; // target reached: heating off
-    }
-} else {
-    if ($current > $target + $hysteresis) {
-        $state = 1; // too hot: cooling on
-    } elseif ($current < $target - $hysteresis) {
-        $state = 0; // target reached: cooling off
-    }
-}
-$this->setProperty('state', $state);
-CODE
-                ,
-                'onValueChanged' => <<<'CODE'
-// The measured temperature changed: re-evaluate the control loop.
-$this->callMethod('tick');
-CODE
-                ,
-                'onSettingChanged' => <<<'CODE'
-// Mode, target or hysteresis changed: re-evaluate the control loop.
-$this->callMethod('tick');
-CODE
-                ,
-                'onStateChanged' => <<<'CODE'
-// Override of the base handler: show heating/cooling/idle in words.
-$oldValue = isset($params['OLD_VALUE']) ? (string)$params['OLD_VALUE'] : '';
-$newValue = isset($params['NEW_VALUE']) ? (string)$params['NEW_VALUE'] : (string)$this->getProperty('state');
-if ($oldValue !== $newValue) {
-    $this->setProperty('lastChanged', date('Y-m-d H:i:s'));
-}
-$this->callMethod('refreshStatus');
-CODE
-                ,
-                'refreshStatus' => <<<'CODE'
-// Build the text status from mode and state.
-$mode = strtolower(trim((string)$this->getProperty('mode')));
-$state = (int)$this->getProperty('state');
-if ($mode != 'heat' && $mode != 'cool') {
-    $this->setProperty('status', '{{OFF}}');
-} elseif (!$state) {
-    $this->setProperty('status', '{{IDLE}}');
-} elseif ($mode == 'heat') {
-    $this->setProperty('status', '{{HEATING}}');
-} else {
-    $this->setProperty('status', '{{COOLING}}');
-}
-CODE
-            )
         ),
-        array(
-            'title' => 'SK_Room',
-            'description' => '{{ROOM_DESC}}',
-            'template' => '<b>%.object_title%</b>: %.summary%',
-            'properties' => array(
-                'roomName' => array(),
-                'deviceList' => array(),
-                'deviceCount' => array(),
-                'summary' => array(),
-                'updated' => array()
-            ),
-            'methods' => array(
-                'refresh' => <<<'CODE'
-// Collect the status of every object listed in "deviceList"
-// (comma separated object titles) and build a short summary.
-$list = trim((string)$this->getProperty('deviceList'));
-$parts = array();
-$count = 0;
-if ($list !== '') {
-    foreach (explode(',', $list) as $title) {
-        $title = trim($title);
-        if ($title === '') {
-            continue;
-        }
-        $status = getGlobal($title . '.status');
-        if ($status === false || $status === null || $status === '') {
-            $status = '{{NO_STATUS}}';
-        }
-        $parts[] = $title . ': ' . $status;
-        $count++;
-    }
-}
-$this->setProperty('deviceCount', $count);
-$this->setProperty('summary', implode('; ', $parts));
-$this->setProperty('updated', date('Y-m-d H:i:s'));
-CODE
-            )
-        )
     ),
-    'objects' => array(
+    'devices' => array(
         array(
-            'title' => 'StarterLamp',
-            'class' => 'SK_Lamp',
-            'description' => '{{LAMP_OBJ_DESC}}',
+            'title' => '{{DEV_LAMP}}',
+            'type' => 'dimmer',
+            'object' => 'StarterLamp',
+            'location' => '{{ROOM_LIVING}}',
+            'favorite' => 1,
             'properties' => array(
-                'state' => 0,
-                'brightness' => 0
-            )
+                'status' => 0,
+                'level' => 0,
+                'levelSaved' => 60,
+                'minWork' => 0,
+                'maxWork' => 100,
+                'switchLevel' => 0,
+                'setMaxTurnOn' => 0,
+                'loadType' => 'light',
+            ),
         ),
         array(
-            'title' => 'StarterSensor',
-            'class' => 'SK_Sensor',
-            'description' => '{{SENSOR_OBJ_DESC}}',
+            'title' => '{{DEV_RELAY}}',
+            'type' => 'relay',
+            'object' => 'StarterRelay',
+            'location' => '{{ROOM_LIVING}}',
+            'favorite' => 1,
             'properties' => array(
-                'state' => 0,
-                'value' => 0,
-                'unit' => '°C'
-            )
+                'status' => 0,
+                'loadType' => 'power',
+            ),
         ),
         array(
-            'title' => 'StarterButton',
-            'class' => 'SK_Button',
-            'description' => '{{BUTTON_OBJ_DESC}}',
+            'title' => '{{DEV_RGB}}',
+            'type' => 'rgb',
+            'object' => 'StarterRGB',
+            'location' => '{{ROOM_LIVING}}',
+            'favorite' => 0,
             'properties' => array(
-                'state' => 0,
-                'pressCount' => 0
-            )
+                'status' => 0,
+                'brightness' => 80,
+                'color' => '#ffd54f',
+                'colorSaved' => '#ffd54f',
+            ),
         ),
         array(
-            'title' => 'StarterThermostat',
-            'class' => 'SK_Thermostat',
-            'description' => '{{THERMOSTAT_OBJ_DESC}}',
+            'title' => '{{DEV_THERMOSTAT}}',
+            'type' => 'thermostat',
+            'object' => 'StarterThermostat',
+            'location' => '{{ROOM_LIVING}}',
+            'favorite' => 1,
             'properties' => array(
-                'state' => 0,
-                'currentTemp' => 20,
-                'targetTemp' => 22,
-                'mode' => 'heat',
-                'hysteresis' => 0.5
-            )
+                'status' => 1,
+                'disabled' => 0,
+                'ncno' => 'nc',
+                'threshold' => 0.5,
+                'normalTargetValue' => 22,
+                'ecoTargetValue' => 18,
+                'currentTargetValue' => 22,
+                'relay_readonly' => 0,
+                'increment' => 1,
+                'relay_status' => 0,
+                'value' => 21.5,
+            ),
         ),
         array(
-            'title' => 'StarterRoom',
-            'class' => 'SK_Room',
-            'description' => '{{ROOM_OBJ_DESC}}',
+            'title' => '{{DEV_AC}}',
+            'type' => 'ac',
+            'object' => 'StarterAC',
+            'location' => '{{ROOM_LIVING}}',
+            'favorite' => 0,
             'properties' => array(
-                'roomName' => '{{ROOM_NAME}}',
-                'deviceList' => 'StarterLamp,StarterSensor,StarterButton,StarterThermostat'
-            )
-        )
+                'status' => 0,
+                'value' => 23,
+                'currentTargetValue' => 22,
+                'tempStep' => 1,
+                'fanSpeed' => 'auto',
+                'fanSpeedModes' => 'high,medium,low,auto',
+                'thermostat' => 'auto',
+                'thermostatModes' => 'fan_only,heat,cool,dry,auto',
+                'loadType' => 'ac',
+            ),
+        ),
+        array(
+            'title' => '{{DEV_TV}}',
+            'type' => 'tv',
+            'object' => 'StarterTV',
+            'location' => '{{ROOM_LIVING}}',
+            'favorite' => 0,
+            'properties' => array(
+                'status' => 0,
+                'volume' => 20,
+                'source_num' => 1,
+                'channel_num' => 1,
+            ),
+        ),
+        array(
+            'title' => '{{DEV_MEDIA}}',
+            'type' => 'media',
+            'object' => 'StarterMedia',
+            'location' => '{{ROOM_LIVING}}',
+            'favorite' => 0,
+            'properties' => array(
+                'status' => 0,
+                'volume' => 30,
+                'source_num' => 1,
+                'channel_num' => 1,
+            ),
+        ),
+        array(
+            'title' => '{{DEV_VACUUM}}',
+            'type' => 'vacuum',
+            'object' => 'StarterVacuum',
+            'location' => '{{ROOM_LIVING}}',
+            'favorite' => 0,
+            'properties' => array(
+                'status' => 0,
+            ),
+        ),
+        array(
+            'title' => '{{DEV_GROUP}}',
+            'type' => 'group',
+            'object' => 'StarterGroup',
+            'location' => '{{ROOM_LIVING}}',
+            'favorite' => 0,
+            'properties' => array(
+                'status' => 0,
+                'groupName' => 'StarterLights',
+                'delay' => 0,
+            ),
+        ),
+        array(
+            'title' => '{{DEV_GROUP_STATE}}',
+            'type' => 'group_state',
+            'object' => 'StarterGroupState',
+            'location' => '{{ROOM_LIVING}}',
+            'favorite' => 0,
+            'properties' => array(
+                'groupObject' => '[{"object":"StarterLamp","type":"dimmer"},{"object":"StarterRelay","type":"relay"}]',
+                'groupState' => '',
+            ),
+        ),
+        array(
+            'title' => '{{DEV_OPENABLE}}',
+            'type' => 'openable',
+            'object' => 'StarterOpenable',
+            'location' => '{{ROOM_LIVING}}',
+            'favorite' => 0,
+            'properties' => array(
+                'status' => 0,
+                'level' => 0,
+                'levelSaved' => 100,
+                'support_level' => 1,
+                'openType' => 'curtains',
+                'levelWork' => 0,
+                'minWork' => 0,
+                'maxWork' => 100,
+                'notify_status' => 0,
+                'notify_nc' => 0,
+                'isConfirmationRequired' => 0,
+            ),
+        ),
+        array(
+            'title' => '{{DEV_MOTION}}',
+            'type' => 'motion',
+            'object' => 'StarterMotion',
+            'location' => '{{ROOM_LIVING}}',
+            'favorite' => 1,
+            'properties' => array(
+                'status' => 0,
+                'timeout' => 60,
+                'isPresenceSensor' => 0,
+                'ignoreNobodysHome' => 0,
+                'resetNobodysHome' => 0,
+                'blocked' => 0,
+                'batteryOperated' => 1,
+                'batteryLevel' => 87,
+                'batteryWarning' => 0,
+            ),
+        ),
+        array(
+            'title' => '{{DEV_DOOR}}',
+            'type' => 'openclose',
+            'object' => 'StarterDoorSensor',
+            'location' => '{{ROOM_HALL}}',
+            'favorite' => 0,
+            'properties' => array(
+                'status' => 0,
+                'ncno' => 'nc',
+                'isActivity' => 1,
+                'notify_status' => 0,
+                'notify_nc' => 0,
+                'blocked' => 0,
+                'batteryOperated' => 1,
+                'batteryLevel' => 91,
+                'batteryWarning' => 0,
+            ),
+        ),
+        array(
+            'title' => '{{DEV_WINDOW}}',
+            'type' => 'openclose',
+            'object' => 'StarterWindowSensor',
+            'location' => '{{ROOM_LIVING}}',
+            'favorite' => 0,
+            'properties' => array(
+                'status' => 0,
+                'ncno' => 'nc',
+                'isActivity' => 1,
+                'notify_status' => 0,
+                'notify_nc' => 0,
+                'blocked' => 0,
+                'batteryOperated' => 1,
+                'batteryLevel' => 89,
+                'batteryWarning' => 0,
+            ),
+        ),
+        array(
+            'title' => '{{DEV_LEAK}}',
+            'type' => 'leak',
+            'object' => 'StarterLeakSensor',
+            'location' => '{{ROOM_KITCHEN}}',
+            'favorite' => 0,
+            'properties' => array(
+                'status' => 0,
+                'notify_eliminated' => 0,
+                'blocked' => 0,
+                'batteryOperated' => 1,
+                'batteryLevel' => 95,
+                'batteryWarning' => 0,
+            ),
+        ),
+        array(
+            'title' => '{{DEV_SMOKE}}',
+            'type' => 'smoke',
+            'object' => 'StarterSmokeSensor',
+            'location' => '{{ROOM_KITCHEN}}',
+            'favorite' => 0,
+            'properties' => array(
+                'status' => 0,
+                'notify_eliminated' => 0,
+                'blocked' => 0,
+                'batteryOperated' => 1,
+                'batteryLevel' => 93,
+                'batteryWarning' => 0,
+            ),
+        ),
+        array(
+            'title' => '{{DEV_COUNTER}}',
+            'type' => 'counter',
+            'object' => 'StarterCounter',
+            'location' => '{{ROOM_KITCHEN}}',
+            'favorite' => 0,
+            'properties' => array(
+                'value' => 1280,
+                'valueWork' => 1280,
+                'unit' => 'кВт·ч',
+                'price' => 5.5,
+                'pulseAmount' => 1,
+                'conversion' => 1,
+                'valueHour' => 0.4,
+                'valueDay' => 9.6,
+                'valueMonth' => 288,
+            ),
+        ),
+        array(
+            'title' => '{{DEV_BUTTON}}',
+            'type' => 'button',
+            'object' => 'StarterButton',
+            'location' => '{{ROOM_HALL}}',
+            'favorite' => 0,
+            'properties' => array(
+                'status' => 0,
+                'isActivity' => 1,
+                'icon' => '',
+            ),
+        ),
+        array(
+            'title' => '{{DEV_SENSOR_GENERAL}}',
+            'type' => 'sensor_general',
+            'object' => 'StarterSensorGeneral',
+            'location' => '{{ROOM_HALL}}',
+            'favorite' => 0,
+            'properties' => array(
+                'value' => 1,
+                'unit' => 'ед.',
+            ),
+        ),
+        array(
+            'title' => '{{DEV_TEMP}}',
+            'type' => 'sensor_temp',
+            'object' => 'StarterTempSensor',
+            'location' => '{{ROOM_LIVING}}',
+            'favorite' => 1,
+            'properties' => array(
+                'value' => 22.4,
+                'minValue' => 16,
+                'maxValue' => 28,
+                'notify' => 0,
+                'notify_eliminated' => 0,
+                'mainSensor' => 1,
+                'normalValue' => 0,
+                'directionTimeout' => 3600,
+                'blocked' => 0,
+                'batteryOperated' => 1,
+                'batteryLevel' => 87,
+                'batteryWarning' => 0,
+            ),
+        ),
+        array(
+            'title' => '{{DEV_HUM}}',
+            'type' => 'sensor_humidity',
+            'object' => 'StarterHumSensor',
+            'location' => '{{ROOM_LIVING}}',
+            'favorite' => 0,
+            'properties' => array(
+                'value' => 42,
+                'minValue' => 20,
+                'maxValue' => 70,
+                'notify' => 0,
+                'notify_eliminated' => 0,
+                'normalValue' => 0,
+                'directionTimeout' => 3600,
+                'blocked' => 0,
+                'batteryOperated' => 1,
+                'batteryLevel' => 87,
+                'batteryWarning' => 0,
+            ),
+        ),
+        array(
+            'title' => '{{DEV_TEMPHUM}}',
+            'type' => 'sensor_temphum',
+            'object' => 'StarterTempHumSensor',
+            'location' => '{{ROOM_BEDROOM}}',
+            'favorite' => 0,
+            'properties' => array(
+                'value' => 20.3,
+                'valueHumidity' => 45,
+                'minValue' => 16,
+                'maxValue' => 28,
+                'minHumidityValue' => 20,
+                'maxHumidityValue' => 70,
+                'notify' => 0,
+                'normalValue' => 0,
+                'directionTimeout' => 3600,
+                'blocked' => 0,
+                'batteryOperated' => 1,
+                'batteryLevel' => 90,
+                'batteryWarning' => 0,
+            ),
+        ),
+        array(
+            'title' => '{{DEV_MOISTURE}}',
+            'type' => 'sensor_moisture',
+            'object' => 'StarterMoistureSensor',
+            'location' => '{{ROOM_KITCHEN}}',
+            'favorite' => 0,
+            'properties' => array(
+                'value' => 35,
+                'minValue' => 20,
+                'maxValue' => 80,
+                'notify' => 0,
+                'normalValue' => 0,
+                'directionTimeout' => 3600,
+                'blocked' => 0,
+            ),
+        ),
+        array(
+            'title' => '{{DEV_CO2}}',
+            'type' => 'sensor_co2',
+            'object' => 'StarterCO2Sensor',
+            'location' => '{{ROOM_LIVING}}',
+            'favorite' => 0,
+            'properties' => array(
+                'value' => 480,
+                'minValue' => 400,
+                'maxValue' => 1500,
+                'notify' => 0,
+                'normalValue' => 0,
+                'directionTimeout' => 3600,
+                'blocked' => 0,
+            ),
+        ),
+        array(
+            'title' => '{{DEV_RADIATION}}',
+            'type' => 'sensor_radiation',
+            'object' => 'StarterRadiationSensor',
+            'location' => '{{ROOM_HALL}}',
+            'favorite' => 0,
+            'properties' => array(
+                'value' => 0.12,
+                'minValue' => 0,
+                'maxValue' => 10,
+                'notify' => 0,
+                'normalValue' => 0,
+                'directionTimeout' => 3600,
+                'blocked' => 0,
+            ),
+        ),
+        array(
+            'title' => '{{DEV_STATE}}',
+            'type' => 'sensor_state',
+            'object' => 'StarterStateSensor',
+            'location' => '{{ROOM_HALL}}',
+            'favorite' => 0,
+            'properties' => array(
+                'value' => 1,
+                'minValue' => 0,
+                'maxValue' => 1,
+                'notify' => 0,
+                'normalValue' => 1,
+                'directionTimeout' => 3600,
+                'blocked' => 0,
+            ),
+        ),
+        array(
+            'title' => '{{DEV_PERCENT}}',
+            'type' => 'sensor_percentage',
+            'object' => 'StarterPercentSensor',
+            'location' => '{{ROOM_LIVING}}',
+            'favorite' => 0,
+            'properties' => array(
+                'value' => 65,
+                'minValue' => 0,
+                'maxValue' => 100,
+                'notify' => 0,
+                'normalValue' => 50,
+                'directionTimeout' => 3600,
+                'blocked' => 0,
+            ),
+        ),
+        array(
+            'title' => '{{DEV_PRESSURE}}',
+            'type' => 'sensor_pressure',
+            'object' => 'StarterPressureSensor',
+            'location' => '{{ROOM_LIVING}}',
+            'favorite' => 0,
+            'properties' => array(
+                'value' => 745,
+                'minValue' => 700,
+                'maxValue' => 800,
+                'notify' => 0,
+                'normalValue' => 745,
+                'directionTimeout' => 3600,
+                'blocked' => 0,
+            ),
+        ),
+        array(
+            'title' => '{{DEV_POWER}}',
+            'type' => 'sensor_power',
+            'object' => 'StarterPowerSensor',
+            'location' => '{{ROOM_LIVING}}',
+            'favorite' => 0,
+            'properties' => array(
+                'value' => 120,
+                'minValue' => 0,
+                'maxValue' => 5000,
+                'notify' => 0,
+                'normalValue' => 0,
+                'directionTimeout' => 3600,
+                'blocked' => 0,
+                'loadStatusTimeout' => 60,
+            ),
+        ),
+        array(
+            'title' => '{{DEV_VOLTAGE}}',
+            'type' => 'sensor_voltage',
+            'object' => 'StarterVoltageSensor',
+            'location' => '{{ROOM_LIVING}}',
+            'favorite' => 0,
+            'properties' => array(
+                'value' => 230,
+                'minValue' => 180,
+                'maxValue' => 260,
+                'notify' => 0,
+                'normalValue' => 230,
+                'directionTimeout' => 3600,
+                'blocked' => 0,
+            ),
+        ),
+        array(
+            'title' => '{{DEV_CURRENT}}',
+            'type' => 'sensor_current',
+            'object' => 'StarterCurrentSensor',
+            'location' => '{{ROOM_LIVING}}',
+            'favorite' => 0,
+            'properties' => array(
+                'value' => 0.5,
+                'minValue' => 0,
+                'maxValue' => 16,
+                'notify' => 0,
+                'normalValue' => 0,
+                'directionTimeout' => 3600,
+                'blocked' => 0,
+            ),
+        ),
+        array(
+            'title' => '{{DEV_LIGHT}}',
+            'type' => 'sensor_light',
+            'object' => 'StarterLightSensor',
+            'location' => '{{ROOM_LIVING}}',
+            'favorite' => 0,
+            'properties' => array(
+                'value' => 350,
+                'unit' => 'lx',
+                'minValue' => 0,
+                'maxValue' => 1000,
+                'notify' => 0,
+                'normalValue' => 0,
+                'directionTimeout' => 3600,
+                'blocked' => 0,
+            ),
+        ),
+        array(
+            'title' => '{{DEV_CAMERA}}',
+            'type' => 'camera',
+            'object' => 'StarterCamera',
+            'location' => '{{ROOM_HALL}}',
+            'favorite' => 0,
+            'properties' => array(
+                'previewHTML' => '{{DEV_CAMERA_PREVIEW}}',
+                'clickAction' => 'enlarge',
+                'streamTransport' => 'auto',
+                'previewType' => 'static',
+                'timeout' => 10,
+                'ignoreNobodysHome' => 0,
+                'activeHTML' => '',
+                'snapshotPreviewURL' => '',
+            ),
+        ),
+        array(
+            'title' => '{{DEV_HTML}}',
+            'type' => 'html',
+            'object' => 'StarterHTML',
+            'location' => '{{ROOM_LIVING}}',
+            'favorite' => 0,
+            'properties' => array(
+                'data' => '{{DEV_HTML_DATA}}',
+            ),
+        ),
     ),
     'scripts' => array(
         array(
             'title' => 'SK_EntitiesDemo',
             'description' => '{{DEMO_DESC}}',
-            'code' => <<<'CODE'
-// Starter Kit: a short tour of the basic entities.
-// Open the objects StarterLamp, StarterSensor, StarterButton,
-// StarterThermostat and StarterRoom to see the properties change.
+            'code' => '// Starter Kit: a short tour of real simple devices and rooms.
+// Open "Devices" to see every simple device type, and "Locations" to see the rooms.
 // The final summary is also written to cms/debmes/<date>/starter_kit.log.
 
-// 1. Device on/off and toggle: methods of the SK_Device class.
-callMethod('StarterLamp.turnOn');
-callMethod('StarterLamp.toggle');
-callMethod('StarterLamp.turnOn');
+// 1. Dimmer: turn on, set brightness level to 60%.
+callMethod(\'StarterLamp.turnOn\');
+callMethod(\'StarterLamp.setLevel\', array(\'value\' => 60));
 
-// 2. Brightness: SK_Lamp::onBrightnessChanged updates status automatically.
-callMethod('StarterLamp.setBrightness', array('level' => 60));
+// 2. Relay: switch on and off.
+callMethod(\'StarterRelay.turnOn\');
+callMethod(\'StarterRelay.turnOff\');
 
-// 3. Sensor: setValue validates the input, onValueChanged builds the text.
-callMethod('StarterSensor.setValue', array('value' => 21.5));
+// 3. Temperature sensor and room: set value, the room keeps its climate values.
+sg(\'StarterTempSensor.value\', 21.5);
+sg(\'StarterLivingRoom.Temperature\', 21.5);
 
-// 4. Button: a method with a counter.
-callMethod('StarterButton.press');
-callMethod('StarterButton.press');
+// 4. Button: pressed() updates activity in the linked room.
+callMethod(\'StarterButton.pressed\');
 
-// 5. Thermostat: the room is colder than the target, so heating starts.
-sg('StarterThermostat.currentTemp', 19.5);
-sg('StarterThermostat.targetTemp', 22);
-callMethod('StarterThermostat.tick');
+// 5. Thermostat: set the target temperature and simulate cooling down.
+callMethod(\'StarterThermostat.enable\');
+callMethod(\'StarterThermostat.turnOn\');
+callMethod(\'StarterThermostat.setTargetTemperature\', array(\'value\' => 22));
+sg(\'StarterThermostat.value\', 19.5);
 
-// 6. Room: collect the status of all devices from its deviceList property.
-callMethod('StarterRoom.refresh');
+// 6. Motion detector: triggers room activity and the linked behavior template.
+callMethod(\'StarterMotion.motionDetected\');
 
-DebMes('StarterRoom: ' . gg('StarterRoom.summary'), 'starter_kit');
-CODE
-        )
-    )
+
+DebMes(\'StarterKit demo: \' . gg(\'StarterLivingRoom.Title\') . \' \' . gg(\'StarterLivingRoom.Temperature\') . \'C, lamp \' . gg(\'StarterLamp.status\') . \', motion \' . gg(\'StarterMotion.status\'), \'starter_kit\');
+',
+        ),
+    ),
 );

@@ -2,9 +2,9 @@
 
 **English** | [Русский](GUIDE.ru.md)
 
-This guide takes you from an empty MajorDoMo to working examples: devices,
-scenes, modes, scripts and a panel. The images are schematic UI mockups, not
-screenshots of a specific installation.
+This guide takes you from an empty MajorDoMo to working examples: simple devices
+of every type, rooms, scenes, plan, behaviour templates, control menu, modes,
+scripts and a panel.
 
 ## Requirements
 
@@ -41,7 +41,7 @@ Open **Control panel → Modules → Starter Kit**.
 
 The page shows:
 
-- packages, versions and dependencies;
+- packages and dependencies;
 - **What it shows** and **How to adapt** hints;
 - status: installed / not installed / update available.
 
@@ -50,26 +50,33 @@ The page shows:
 Select packages and press **Install selected**. Dependencies are installed in the
 right order automatically. Recommended first run:
 
-1. Basic entities
+1. Devices and rooms
 2. Working modes
 3. Scenes
 4. Scripts
 5. Hints
 6. Panel
+7. Apartment plan
+8. Behaviour templates
+9. Control menu
 
-Clock and chime and Time and sun can be added separately; they have no
-dependencies.
+Clock and chime and Time and sun can be added separately.
 
 ## Step 4. First things to try
 
-1. **Scripts → SK_EntitiesDemo** — walks through the lamp, sensor, button and
-   thermostat and updates the room summary.
-2. **Scripts → SK_ConnectionCheck** — checks the database, `config.php` and the
-   main cycle without internet access.
-3. **Scenes** — open a scene page and press its button. For example, Good morning
-   turns the lamp on and warms the room.
-4. **Scripts → SK_PresenceOn** — enables presence simulation (off by default).
-5. **Scripts → SK_ShowHints** — loads this guide into the panel.
+1. **Devices** and **Locations** — check that simple devices of every type,
+   demo rooms and device-room links appeared.
+2. **Scripts → SK_EntitiesDemo** — toggles lamp, relay, sensor, button and
+   thermostat and updates room activity.
+3. **Scenes** — open "Home control" or a scenario scene: plan elements switch
+   real devices, show sensors and modes.
+4. **Plans** — open the interactive SVG plan "Demo apartment".
+5. **Behaviour templates** — try text commands and the conditional rule
+   "Motion → light".
+6. **Control menu** — the main page already has a status card, lamp, brightness,
+   relay, thermostat, scenes and modes on the left.
+7. **Scripts → SK_PresenceOn** — enables presence simulation.
+8. **Scripts → SK_ShowHints** — loads this guide into the panel.
 
 ## Step 5. Working modes
 
@@ -101,9 +108,9 @@ websockets, or by AJAX when websockets are disabled.
 
 ## Step 7. Templates and text files
 
-- **Class templates**: `SK_Lamp`, `SK_Sensor`, `SK_Thermostat`, `SK_Room` and
-  `SK_Modes` have `TEMPLATE` filled in. Open an object and you will see a line
-  like `StarterLamp: on 60%`.
+- **Standard templates**: devices use the regular `SRelays`, `SDimmers`,
+  `SThermostats`, sensor and other `devices` module classes with ready
+  properties and methods.
 - **Text files**: **Control panel → Text files**.
   - `starter_kit_hints.txt` — this guide; edit it freely.
   - `starter_kit_report.txt` — appears after running `SK_Report`.

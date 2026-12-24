@@ -15,10 +15,11 @@ MajorDoMo stand.
 
 **Что внутри**
 
-- Восемь наборов: базовые сущности, режимы работы, сцены, скрипты, подсказки,
-  панель, часы и солнце.
-- Штатные сущности MajorDoMo: классы, объекты, свойства, методы, скрипты, сцены,
-  `OperationalModes`, шаблоны классов, текстовые файлы, страницы фронтенда.
+- Одиннадцать наборов: устройства и комнаты, режимы, сцены, скрипты, подсказки,
+  панель, план квартиры, шаблоны поведения, меню управления, часы и солнце.
+- Штатные сущности MajorDoMo: расположения и простые устройства всех типов,
+  классы, объекты, свойства, методы, скрипты, шаблоны поведения, планы, сцены,
+  команды меню, макеты и текстовые файлы.
 - Зависимости и порядок установки, защита от удаления зависимых наборов.
 - Безопасное удаление: изменённые пользователем сущности остаются.
 - Версии пакетов и аддитивные обновления.
@@ -31,9 +32,6 @@ MajorDoMo stand.
 - Двуязычные README и гайд для начинающих; схемы интерфейса на русском и
   английском.
 
-**Версии пакетов:** `basic_entities` 1, `clock_chime` 1, `sun_times` 1,
-`modes` 1, `scenes` 2, `scripts` 2, `hints` 1, `panel` 2.
-
 **Требования:** MajorDoMo alpha, PHP 7.4/8.x, MariaDB/MySQL. Ядро и схема БД не
 изменяются.
 
@@ -44,10 +42,11 @@ Release are created after testing on a real MajorDoMo stand.
 
 **Highlights**
 
-- Eight packages: basic entities, working modes, scenes, scripts, hints, panel,
-  clock and sun.
-- Regular MajorDoMo entities: classes, objects, properties, methods, scripts,
-  scenes, `OperationalModes`, class templates, text files and frontend pages.
+- Eleven packages: devices and rooms, modes, scenes, scripts, hints, panel,
+  apartment plan, behaviour templates, control menu, clock and sun.
+- Regular MajorDoMo entities: locations, simple devices of all types, classes,
+  objects, properties, methods, scripts, patterns, plans, scenes, menu commands,
+  layouts and text files.
 - Dependencies and install order, reverse-dependency protection.
 - Safe uninstall: user-edited entities are kept.
 - Package versions and additive updates.
@@ -56,9 +55,6 @@ Release are created after testing on a real MajorDoMo stand.
 - Safe uninstall accounts for external references in scenes, layouts, scripts and methods.
 - Reset selected action (safe uninstall + install) on the module page.
 - Bilingual READMEs and a beginner guide with Russian and English UI mockups.
-
-**Package versions:** `basic_entities` 1, `clock_chime` 1, `sun_times` 1,
-`modes` 1, `scenes` 2, `scripts` 2, `hints` 1, `panel` 2.
 
 **Requirements:** MajorDoMo alpha, PHP 7.4/8.x, MariaDB/MySQL. No core or schema
 changes.

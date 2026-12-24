@@ -10,7 +10,7 @@
 
 return array(
     'id' => 'hints',
-    'version' => 1,
+    'version' => 2,
     'requires' => array('basic_entities'),
     'title_key' => 'STARTER_KIT_PKG_HINTS_TITLE',
     'description_key' => 'STARTER_KIT_PKG_HINTS_DESC',
@@ -37,6 +37,9 @@ return array(
         'GUIDE_PKG_HINTS' => 'STARTER_KIT_TEXT_GUIDE_PKG_HINTS',
         'GUIDE_PKG_CLOCK' => 'STARTER_KIT_TEXT_GUIDE_PKG_CLOCK',
         'GUIDE_PKG_SUN' => 'STARTER_KIT_TEXT_GUIDE_PKG_SUN',
+        'GUIDE_PKG_PLANS' => 'STARTER_KIT_TEXT_GUIDE_PKG_PLANS',
+        'GUIDE_PKG_PATTERNS' => 'STARTER_KIT_TEXT_GUIDE_PKG_PATTERNS',
+        'GUIDE_PKG_MENU' => 'STARTER_KIT_TEXT_GUIDE_PKG_MENU',
         'GUIDE_SAFE' => 'STARTER_KIT_TEXT_GUIDE_SAFE',
         'GUIDE_LINK' => 'STARTER_KIT_TEXT_GUIDE_LINK'
     ),
@@ -72,7 +75,7 @@ return array(
 {{GUIDE_STEP4}}
 
 {{GUIDE_PACKAGES}}
-- Basic entities: {{GUIDE_PKG_BASIC}}
+- Devices and rooms: {{GUIDE_PKG_BASIC}}
 - Modes: {{GUIDE_PKG_MODES}}
 - Scenes: {{GUIDE_PKG_SCENES}}
 - Scripts: {{GUIDE_PKG_SCRIPTS}}
@@ -80,6 +83,9 @@ return array(
 - Hints: {{GUIDE_PKG_HINTS}}
 - Clock and chime: {{GUIDE_PKG_CLOCK}}
 - Time and sun: {{GUIDE_PKG_SUN}}
+- Apartment plan: {{GUIDE_PKG_PLANS}}
+- Behaviour templates: {{GUIDE_PKG_PATTERNS}}
+- Control menu: {{GUIDE_PKG_MENU}}
 
 {{GUIDE_SAFE}}
 
