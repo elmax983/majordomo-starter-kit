@@ -2,10 +2,10 @@
 
 All notable changes to MajorDoMo Starter Kit.
 
-## 0.1.2 — in development (2026-12-24)
+## 1.0.0 — 2026-12-25
 
-Current development version. Not released yet: the version grows while the
-example set is being polished.
+First public release. Includes all features and fixes developed during the
+0.1.x cycle and verified on a MajorDoMo alpha stand.
 
 ### Module
 

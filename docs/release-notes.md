@@ -1,50 +1,59 @@
-## Starter Kit v0.1.2 (in development)
+## MajorDoMo Starter Kit v1.0.0 — 2026-12-25
+
+Первый публичный релиз. Архив для Market: **`starter_kit.tar.gz`** (asset этого
+релиза).
 
 ### Русский
-
-Текущая версия в разработке. Публичного релиза пока нет.
 
 **Что внутри**
 
 - Одиннадцать наборов: устройства и комнаты, режимы, сцены, скрипты, подсказки,
   панель, план квартиры, шаблоны поведения, меню управления, часы и солнце.
-- Штатные сущности MajorDoMo: расположения и простые устройства всех типов,
-  классы, объекты, свойства, методы, скрипты, шаблоны поведения, планы, сцены,
-  команды меню, макеты и текстовые файлы.
-- Зависимости и порядок установки, защита от удаления зависимых наборов.
-- Безопасное удаление: изменённые пользователем сущности остаются.
-- Версии пакетов и аддитивные обновления.
+- 34 настоящих простых устройства всех типов модуля `devices` и пять
+  демо-комнат в «Расположении» (класс `Rooms`) с привязкой устройств к комнатам.
+- Семь визуальных сцен на SVG-плане: управление домом и шесть сценариев.
+- Интерактивный SVG-план, восемь шаблонов поведения и настроенное меню
+  управления на основной странице.
+- Зависимости, порядок установки и защита от удаления зависимых наборов.
+- Безопасное удаление: изменённые и переименованные сущности остаются как
+  пользовательские, остальное удаляется; пакет не блокирует зависимости.
+- Кнопка «Сбросить выбранные» (безопасное удаление + установка).
 - Локализация RU/EN без изменений словарей ядра.
 - Статический валидатор пакетов и smoke-тест установщика.
-- Безопасное удаление учитывает внешние ссылки из сцен, макетов, скриптов и
-  методов.
-- Кнопка «Сбросить выбранные» (безопасное удаление + установка) на странице
-  модуля.
-- Двуязычные README и гайд для начинающих; схемы интерфейса на русском и
-  английском.
+
+**Установка через Market:** Market → Добавить вручную → выбрать
+`starter_kit.tar.gz` → после распаковки открыть модуль Starter Kit и установить
+нужные наборы. Архив также можно использовать как `REPOSITORY_URL` в каталоге
+модулей.
 
 **Требования:** MajorDoMo alpha, PHP 7.4/8.x, MariaDB/MySQL. Ядро и схема БД не
 изменяются.
 
 ### English
 
-Current development version. There is no public release yet.
+First public release. Market archive: **`starter_kit.tar.gz`** (asset of this
+release).
 
 **Highlights**
 
 - Eleven packages: devices and rooms, modes, scenes, scripts, hints, panel,
   apartment plan, behaviour templates, control menu, clock and sun.
-- Regular MajorDoMo entities: locations, simple devices of all types, classes,
-  objects, properties, methods, scripts, patterns, plans, scenes, menu commands,
-  layouts and text files.
-- Dependencies and install order, reverse-dependency protection.
-- Safe uninstall: user-edited entities are kept.
-- Package versions and additive updates.
+- 34 real simple devices of every `devices` module type and five demo Locations
+  (`Rooms` class) with device-room links.
+- Seven visual scenes on an SVG floor plan: home control plus six scenarios.
+- Interactive SVG apartment plan, eight behaviour templates and a configured
+  control menu on the main page.
+- Dependencies, install order and reverse-dependency protection.
+- Safe uninstall: modified and renamed entities stay as user entities, the rest
+  is removed; the package no longer blocks dependent packages.
+- Reset selected action (safe uninstall + install).
 - RU/EN localization without touching core dictionaries.
 - Static package validator and installer smoke test.
-- Safe uninstall accounts for external references in scenes, layouts, scripts and methods.
-- Reset selected action (safe uninstall + install) on the module page.
-- Bilingual READMEs and a beginner guide with Russian and English UI mockups.
+
+**Market installation:** Market → Add update manually → select
+`starter_kit.tar.gz` → after unpacking open the Starter Kit module and install
+the desired packages. The archive can also be used as `REPOSITORY_URL` in the
+module catalog.
 
 **Requirements:** MajorDoMo alpha, PHP 7.4/8.x, MariaDB/MySQL. No core or schema
 changes.

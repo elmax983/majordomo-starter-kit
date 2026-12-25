@@ -45,7 +45,7 @@ class starter_kit extends module
     function __construct()
     {
         $this->name = 'starter_kit';
-        $this->version = '0.1.2';
+        $this->version = '1.0.0';
         $this->loadLanguage();
         $this->title = $this->lang('STARTER_KIT_TITLE', 'Starter Kit');
         $this->module_category = '<#LANG_SECTION_SYSTEM#>';

@@ -2,7 +2,7 @@
 
 [Русский](README.md) | **English**
 
-**Module version: 0.1.2 (in development).**
+**Module version: 1.0.0.**
 
 Optional MajorDoMo module that installs ready-made example packages into a fresh
 system: classes, objects, properties, methods, scripts, scenes, working modes,

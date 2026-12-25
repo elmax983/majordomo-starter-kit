@@ -13,6 +13,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: none
       - name: Lint PHP files
         run: |
           find modules tests -name '*.php' -print0 | xargs -0 -n1 php -l
@@ -26,14 +30,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Create GitHub release
+      - name: Build Market archive
+        run: |
+          sh tools/build_market_archive.sh
+          ls -lh dist/starter_kit.tar.gz
+      - name: Create or update GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release edit "$GITHUB_REF_NAME" --notes-file docs/release-notes.md
+            gh release edit "$GITHUB_REF_NAME" --title "MajorDoMo Starter Kit $GITHUB_REF_NAME" --notes-file docs/release-notes.md
+            gh release upload "$GITHUB_REF_NAME" dist/starter_kit.tar.gz --clobber
           else
             gh release create "$GITHUB_REF_NAME" \
               --title "MajorDoMo Starter Kit $GITHUB_REF_NAME" \
-              --notes-file docs/release-notes.md
+              --notes-file docs/release-notes.md \
+              dist/starter_kit.tar.gz
           fi
